@@ -45,6 +45,7 @@ const PROVIDER_META: Record<ProviderId, { text: string; env: string; link: { hre
   sensenova: { text: "Buena calidad y conoce bien el anime (~10-20 s).", env: "SENSENOVA_API_KEY", link: { href: "https://token.sensenova.ai", label: "SenseNova" } },
   gemma: { text: "Buena calidad, pero lento (20-30 s).", env: "NVIDIA_GEMMA_API_KEY", link: { href: "https://build.nvidia.com", label: "NVIDIA Build" } },
   openrouter: { text: "Modelos gratuitos variados, último recurso.", env: "OPENROUTER_API_KEY", link: { href: "https://openrouter.ai/keys", label: "OpenRouter" } },
+  lulabs: { text: "Modelo configurable; consume créditos de Lu Labs.", env: "LU_LABS_API_KEY", link: { href: "https://lu-labs.ai/app", label: "Lu Labs" } },
 };
 
 // Orden de prioridad de los servicios de IA: el primero que responda escribe el guion

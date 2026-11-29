@@ -10,8 +10,8 @@ const schema = z.object({
   GEMINI_FALLBACK_MODELS: z.string().default("gemini-3.6-flash,gemini-3.1-flash-lite"),
   GEMINI_TIMEOUT_MS: z.coerce.number().default(30000),
   AI_TOTAL_TIMEOUT_MS: z.coerce.number().default(50000),
-  // Orden de prioridad por defecto (la app puede cambiarlo en Ajustes): gemini, nemotron, sensenova, gemma, openrouter
-  AI_PROVIDER_ORDER: z.string().default("gemini,nemotron,sensenova,gemma,openrouter"),
+  // Orden de prioridad por defecto (la app puede cambiarlo en Ajustes).
+  AI_PROVIDER_ORDER: z.string().default("gemini,nemotron,sensenova,gemma,openrouter,lulabs"),
   // Tiempo máximo por servicio (sumando sus modelos) antes de pasar al siguiente
   AI_PROVIDER_TIMEOUT_MS: z.coerce.number().default(25000),
   // Pausa de un servicio saturado o que no responde (pasa al final de la cola)
@@ -24,6 +24,8 @@ const schema = z.object({
   SENSENOVA_API_KEY: z.string().optional().transform((v) => v || undefined),
   SENSENOVA_MODEL: z.string().default("sensenova-6.8-flash"),
   SENSENOVA_FALLBACK_MODELS: z.string().default("sensenova-6.8-flash-lite"),
+  LU_LABS_API_KEY: z.string().optional().transform((v) => v || undefined),
+  LU_LABS_MODEL: z.string().default("mistralai/Mistral-Small-3.2-24B-Instruct-2506"),
   OPENROUTER_API_KEY: z.string().optional().transform((v) => v || undefined),
   OPENROUTER_MODELS: z.string().default("google/gemma-4-31b-it:free,nvidia/nemotron-3.5-super-vl:free,openrouter/free"),
   // Opcional: búsqueda de escenas por personaje en YouTube (https://console.cloud.google.com/apis/library/youtube.googleapis.com)

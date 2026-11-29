@@ -7,17 +7,17 @@ Aplicación web (pensada primero para móvil e instalable como PWA) para explora
 - UI: componentes de [Magic UI](https://magicui.design) y [Aceternity UI](https://ui.aceternity.com) (instalados con el CLI de shadcn en `frontend/src/components/ui`) e iconos de `react-icons`.
 - Backend: Node.js, Express, TypeScript, Zod, Helmet, rate limiting.
 - Anime y tendencias: AniList GraphQL (API pública, sin clave).
-- IA: Google Gemini (`@google/genai`) con respaldo automático en NVIDIA Build (Nemotron y Gemma 4), SenseNova y modelos gratuitos de OpenRouter.
+- IA: Google Gemini (`@google/genai`) con respaldo automático en NVIDIA Build (Nemotron y Gemma 4), SenseNova, modelos gratuitos de OpenRouter y Lu Labs.
 - Persistencia preparada: PostgreSQL + Prisma (esquema incluido).
 
 ## Requisitos
 - Node.js 20+
-- Al menos una clave de Google AI Studio, NVIDIA Build u OpenRouter.
+- Al menos una clave de Google AI Studio, NVIDIA Build, SenseNova, OpenRouter o Lu Labs.
 - PostgreSQL si quieres habilitar persistencia.
 
 ## Inicio rápido
 1. Copia `backend/.env.example` a `backend/.env`.
-2. Configura al menos una clave: `GEMINI_API_KEY`, `NVIDIA_API_KEY`, `NVIDIA_GEMMA_API_KEY`, `SENSENOVA_API_KEY` u `OPENROUTER_API_KEY`. Por defecto se prueba Gemini → NVIDIA Nemotron → SenseNova → NVIDIA Gemma → OpenRouter, omitiendo proveedores sin clave; el orden se cambia en **Ajustes → Prioridad de IA**.
+2. Configura al menos una clave: `GEMINI_API_KEY`, `NVIDIA_API_KEY`, `NVIDIA_GEMMA_API_KEY`, `SENSENOVA_API_KEY`, `OPENROUTER_API_KEY` o `LU_LABS_API_KEY`. Por defecto se prueba Gemini → NVIDIA Nemotron → SenseNova → NVIDIA Gemma → OpenRouter → Lu Labs, omitiendo proveedores sin clave; el orden se cambia en **Ajustes → Prioridad de IA**.
 3. Crea tu usuario y contraseña: `npm run set-password -w backend` (guarda solo el hash en `backend/.env`).
 4. Ejecuta `npm install`.
 5. Ejecuta `npm run dev`.
@@ -29,19 +29,20 @@ Tras cambiar `backend/.env`, reinicia `npm run dev` (el modo watch no vuelve a l
 El repositorio incluye `netlify.toml`: el frontend se publica como sitio estático y todo el backend Express corre como una Netlify Function (`netlify/functions/api.ts`) en `/api/*`, en el mismo dominio.
 
 1. Netlify → **Add new project → Import an existing project → GitHub** y elige este repositorio. La configuración de build se lee de `netlify.toml`.
-2. En **Site configuration → Environment variables** añade `APP_USER`, `APP_PASSWORD_HASH` y `AUTH_SECRET` (los imprime `npm run set-password -w backend`) y las claves de los proveedores elegidos: `GEMINI_API_KEY`, `NVIDIA_API_KEY`, `NVIDIA_GEMMA_API_KEY` y/o `OPENROUTER_API_KEY` (y el resto de variables de `backend/.env.example` si quieres cambiar sus valores). No definas `VITE_API_URL`.
+2. En **Site configuration → Environment variables** añade `APP_USER`, `APP_PASSWORD_HASH` y `AUTH_SECRET` (los imprime `npm run set-password -w backend`) y las claves de los proveedores elegidos: `GEMINI_API_KEY`, `NVIDIA_API_KEY`, `NVIDIA_GEMMA_API_KEY`, `SENSENOVA_API_KEY`, `OPENROUTER_API_KEY` y/o `LU_LABS_API_KEY` (y el resto de variables de `backend/.env.example` si quieres cambiar sus valores). No definas `VITE_API_URL`.
 3. Despliega. Comprueba `https://TU-SITIO.netlify.app/api/health`.
 
 Las funciones de Netlify cortan a los 60 s: por eso la cadena de modelos tiene un presupuesto total (`AI_TOTAL_TIMEOUT_MS`, 50 s por defecto).
 
 ## Variables
-- `GEMINI_API_KEY` / `NVIDIA_API_KEY` / `NVIDIA_GEMMA_API_KEY` / `OPENROUTER_API_KEY`: nunca deben incluirse en el frontend ni en variables `VITE_`.
+- `GEMINI_API_KEY` / `NVIDIA_API_KEY` / `NVIDIA_GEMMA_API_KEY` / `SENSENOVA_API_KEY` / `OPENROUTER_API_KEY` / `LU_LABS_API_KEY`: nunca deben incluirse en el frontend ni en variables `VITE_`.
 - `GEMINI_MODEL` y `GEMINI_FALLBACK_MODELS`: modelos de Gemini en orden de preferencia.
 - `NVIDIA_MODEL`: modelo de NVIDIA Build (por defecto `nvidia/nemotron-3.5-bolt-e4b`), después de Gemini. Usa JSON sin streaming y sin razonamiento para reducir la latencia.
 - `NVIDIA_GEMMA_MODEL`: modelo de Gemma en NVIDIA Build (por defecto `google/gemma-4-31b-it`). Usa su propia clave `NVIDIA_GEMMA_API_KEY` y se prueba después de Nemotron, incluso si es el único proveedor configurado.
 - `OPENROUTER_MODELS`: modelos de OpenRouter que se prueban si fallan Gemini y NVIDIA.
+- `LU_LABS_MODEL`: modelo de Lu Labs (por defecto `mistralai/Mistral-Small-3.2-24B-Instruct-2506`). Usa `LU_LABS_API_KEY` y el endpoint `https://lu-labs.ai/api/inference/v1/chat/completions`, sin streaming. La API consume créditos incluso con modelos Flash; por defecto queda al final de la cadena. Catálogo y condiciones: https://lu-labs.ai/docs/api.
 - `AI_TOTAL_TIMEOUT_MS`: presupuesto compartido de toda la cadena; si se agota, no se prueban los modelos restantes.
-- `AI_PROVIDER_ORDER`: orden de prioridad por defecto (`gemini,nemotron,sensenova,gemma,openrouter`). Desde **Ajustes → Prioridad de IA** se puede reordenar por dispositivo; los servicios no listados se añaden al final como respaldo.
+- `AI_PROVIDER_ORDER`: orden de prioridad por defecto (`gemini,nemotron,sensenova,gemma,openrouter,lulabs`). Desde **Ajustes → Prioridad de IA** se puede reordenar por dispositivo; los servicios no listados se añaden al final como respaldo.
 - `AI_PROVIDER_TIMEOUT_MS` (25 s): tiempo máximo por servicio, sumando sus modelos, antes de pasar al siguiente.
 - `AI_COOLDOWN_MS` (3 min): si un servicio está saturado (429/503) o no responde, queda en pausa y pasa al final de la cola. Ajustes muestra qué servicios están en pausa.
 - `GEMINI_TIMEOUT_MS`: tiempo máximo por intento antes de pasar al siguiente modelo.

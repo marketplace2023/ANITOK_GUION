@@ -6,7 +6,7 @@ import { config } from "./config.js";
 // - Cada servicio tiene un tiempo máximo (AI_PROVIDER_TIMEOUT_MS) para que uno colgado no agote el presupuesto total.
 // - Si un servicio está saturado (429/503) o no responde, se pausa AI_COOLDOWN_MS y pasa al final de la cola.
 
-export const PROVIDER_IDS = ["gemini", "nemotron", "sensenova", "gemma", "openrouter"] as const;
+export const PROVIDER_IDS = ["gemini", "nemotron", "sensenova", "gemma", "openrouter", "lulabs"] as const;
 export type ProviderId = (typeof PROVIDER_IDS)[number];
 export type JsonResult = { data: unknown; provider: ProviderId; model: string };
 
@@ -18,6 +18,7 @@ const PROVIDERS: Record<ProviderId, { label: string; key: () => string | undefin
   sensenova: { label: "SenseNova", key: () => config.SENSENOVA_API_KEY, models: () => [config.SENSENOVA_MODEL, ...list(config.SENSENOVA_FALLBACK_MODELS)] },
   gemma: { label: "NVIDIA Gemma", key: () => config.NVIDIA_GEMMA_API_KEY, models: () => [config.NVIDIA_GEMMA_MODEL] },
   openrouter: { label: "OpenRouter (gratis)", key: () => config.OPENROUTER_API_KEY, models: () => list(config.OPENROUTER_MODELS) },
+  lulabs: { label: "Lu Labs", key: () => config.LU_LABS_API_KEY, models: () => [config.LU_LABS_MODEL] },
 };
 
 const isProvider = (s: string): s is ProviderId => (PROVIDER_IDS as readonly string[]).includes(s);
@@ -69,6 +70,7 @@ async function callChatCompletion(provider: Exclude<ProviderId, "gemini">, model
     gemma: "https://integrate.api.nvidia.com/v1/chat/completions",
     sensenova: "https://token.sensenova.ai/v1/chat/completions",
     openrouter: "https://openrouter.ai/api/v1/chat/completions",
+    lulabs: "https://lu-labs.ai/api/inference/v1/chat/completions",
   }[provider];
   const res = await fetch(url, {
     method: "POST",
@@ -84,13 +86,13 @@ async function callChatCompletion(provider: Exclude<ProviderId, "gemini">, model
       response_format: { type: "json_object" },
       temperature: isGemma ? 0.5 : 0.85,
       ...(isNvidia ? { stream: false, max_tokens: 4096, top_p: isGemma ? 1 : 0.95 } : {}),
-      ...(provider === "sensenova" ? { stream: false, max_tokens: 4096 } : {}),
+      ...(provider === "sensenova" || provider === "lulabs" ? { stream: false, max_tokens: 4096 } : {}),
       ...(provider === "nemotron" ? { chat_template_kwargs: { enable_thinking: false } } : {}),
     }),
     signal: AbortSignal.timeout(timeoutMs),
   });
-  const json = (await res.json().catch(() => ({}))) as { error?: { message?: string }; choices?: { message?: { content?: string } }[] };
-  if (!res.ok || json.error) throw new Error(`${provider} ${res.status}: ${json.error?.message ?? "error desconocido"}`);
+  const json = (await res.json().catch(() => ({}))) as { error?: string | { message?: string }; choices?: { message?: { content?: string } }[] };
+  if (!res.ok || json.error) throw new Error(`${provider} ${res.status}: ${typeof json.error === "string" ? json.error : json.error?.message ?? "error desconocido"}`);
   return json.choices?.[0]?.message?.content?.trim() ?? "";
 }
 

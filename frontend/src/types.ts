@@ -10,6 +10,8 @@ export type GeneratedScript = {
   scenes: { time: string; visual: string; voiceover: string; onScreenText: string }[];
   cta: string; caption: string; hashtags: string[];
   seoKeywords?: string[]; postingTip?: string;
+  hookApproach?: string;
+  alternateHook?: { text: string; approach: string };
 };
 export type AnimeTrends = {
   trendingScore: number; popularity: number; popularityGrowth7d: number | null;
@@ -43,5 +45,5 @@ export type TraceResult = {
   episode: number | string | null; from: number; to: number; similarity: number; video: string; image: string;
 };
 
-export type ProviderId = "gemini" | "nemotron" | "sensenova" | "gemma" | "openrouter";
+export type ProviderId = "gemini" | "nemotron" | "sensenova" | "gemma" | "openrouter" | "lulabs";
 export type AiProviderInfo = { id: ProviderId; label: string; configured: boolean; models: string[]; pausedUntil: number | null; lastError: string | null; lastMs: number | null };

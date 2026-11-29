@@ -6,7 +6,7 @@ import type { Anime } from "../types";
 const titleOf = (a: Anime) => a.title.english || a.title.romaji || "Anime";
 
 // Elegir anime sin salir del generador: tendencias con un toque o búsqueda mientras escribes.
-export default function AnimePicker({ onPick, onCancel }: { onPick: (a: Anime) => void; onCancel?: () => void }) {
+export default function AnimePicker({ onPick, onCancel, autoFocus = true }: { onPick: (a: Anime) => void; onCancel?: () => void; autoFocus?: boolean }) {
   const [q, setQ] = useState("");
   const [trending, setTrending] = useState<Anime[]>([]);
   const [results, setResults] = useState<Anime[]>([]);
@@ -39,7 +39,7 @@ export default function AnimePicker({ onPick, onCancel }: { onPick: (a: Anime) =
     <div className="rounded-2xl border border-[#34304c] bg-[#19182a] p-3">
       <div className="relative">
         <RiSearchLine className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-subtle" />
-        <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Escribe para buscar…" className="h-12 w-full rounded-xl border border-line-strong bg-ink/70 pl-11 pr-11 text-white outline-none placeholder:text-subtle focus:border-violet" />
+        <input autoFocus={autoFocus} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Escribe para buscar…" className="h-12 w-full rounded-xl border border-line-strong bg-ink/70 pl-11 pr-11 text-white outline-none placeholder:text-subtle focus:border-violet" />
         {searching ? <RiLoader4Line className="absolute right-3.5 top-1/2 size-5 -translate-y-1/2 animate-spin text-violet-soft" />
           : q && <button onClick={() => setQ("")} aria-label="Borrar" className="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-lg text-muted"><RiCloseLine className="size-5" /></button>}
       </div>

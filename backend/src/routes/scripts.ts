@@ -12,12 +12,13 @@ const router = Router();
 const CONTENT_TYPES = {
   general: "presentación del anime: el ángulo más atractivo para alguien que no lo conoce",
   story: "resumen de la historia y la premisa",
-  recommendation: "recomendación: 'si te gustó X, mira esto' y por qué engancha",
+  recommendation: "recomendación: explica a quién le puede gustar el anime y por qué engancha. Si encaja, compáralo con otro anime",
   review: "reseña rápida: ¿vale la pena verlo? puntos fuertes y débiles",
   watch_order: "guía para empezar: por dónde empezar, orden y qué esperar",
   underrated: "por qué este anime está infravalorado",
   series_analysis: "análisis de la serie: temas centrales, mensaje, cómo construye a sus personajes, dirección y qué la hace especial",
   analysis: "análisis de personaje: quién es, motivaciones, heridas, contradicciones, evolución y por qué conecta con el público",
+  scene_analysis: "análisis de una escena: qué está en juego, qué revela sobre los personajes y por qué funciona",
   relationship: "análisis de una relación entre personajes (amistad, rivalidad, familia, pareja): cómo nace, cómo cambia y qué significa",
   villain: "análisis del antagonista: qué quiere, por qué hace lo que hace y qué lo convierte en un buen villano",
   life_lessons: "lecciones de vida y reflexiones que deja el anime o un personaje, conectadas con la vida real del espectador",
@@ -33,6 +34,14 @@ const CONTENT_TYPES = {
   curiosities: "curiosidades y anécdotas: datos poco conocidos de la obra, su autor, la producción, el doblaje o la recepción (solo datos verificables; si no estás seguro, no lo incluyas)",
   news: "novedades y actualidad: qué se ha anunciado y por qué importa",
   episode_reaction: "reacción al último episodio en emisión",
+  opinion: "opinión o reacción: plantea una postura clara, apóyala con un detalle de la obra y cierra con una pregunta que invite al debate. Si el usuario proporciona su postura, desarrolla esa postura",
+} as const;
+
+const CREATOR_VOICES = {
+  alma: `Anime con Alma. Narra una mujer de unos 24 años, lectora, culta y cercana, que estudia psicología y crecimiento personal. Usa concordancia femenina al hablar de sí misma. Su público disfruta el anime y busca entender lo que sienten los personajes y cómo conecta con su propia vida. Parte de un gesto, una decisión o una relación concreta. Emplea palabras cuidadas, intimidad y curiosidad por las emociones. Deja una reflexión que se gane con la escena y evita los diagnósticos y las frases de autoayuda genéricas. Referencia de voz: «A veces volvemos a un lugar porque ahí todavía sabemos quiénes éramos antes de perder a alguien».`,
+  decodificado: `Anime Decodificado. La narración comparte la curiosidad psicológica de Anime con Alma y se dirige a fans del seinen y de las historias moralmente complejas. El registro es sobrio, oscuro y crudo. Toma decisiones concretas y examina sus contradicciones, el poder, la culpa o a quién perjudican. Usa lenguaje preciso y cierra con la consecuencia que incomoda. Evita convertir la escena en una lección de superación. Referencia de voz: «Volvió al único lugar donde todavía podía convencerse de que había hecho lo correcto».`,
+  misheru: `Misheru San. Voz jovial, extrovertida y espontánea que se dirige a la comunidad de anime de TikTok como quien comparte una escena con una amiga. Usa frases cortas, reacciones exageradas cuando encajen, comparaciones absurdas, humor de internet y remates rápidos. Escribe como se habla y deja respirar el chiste. Referencia de voz: «Amiga, yo vine por la pelea y este señor me acaba de desbloquear un duelo que ni era mío».`,
+  libre: `Cuarta cuenta en exploración. Construye una voz concreta para este video a partir del enfoque y los ejemplos que indique el creador. Si no indica ninguno, propón una voz oral y natural que encaje con la obra y el formato.`,
 } as const;
 
 // TONO = CÓMO se cuenta (actitud, emoción, ritmo y vocabulario). No cambia el tema.
@@ -122,7 +131,7 @@ const NARRATIVE_STYLES = {
   dialogue: "diálogo entre dos voces; márcalas en la narración como \"Voz A:\" y \"Voz B:\".",
 } as const;
 
-const LENGTHS: readonly number[] = [300, 600, 900, 1200, 1500];
+const LENGTHS: readonly number[] = [300, 450, 600, 675, 900, 1200, 1500];
 
 const keys = <T extends object>(o: T) => Object.keys(o) as [keyof T & string, ...(keyof T & string)[]];
 const inputSchema = z.object({
@@ -135,7 +144,13 @@ const inputSchema = z.object({
   }),
   contentType: z.enum(keys(CONTENT_TYPES)),
   targetChars: z.number().refine((n) => LENGTHS.includes(n), "Longitud no válida"),
-  tone: z.enum(keys(TONES)),
+  tone: z.enum(keys(TONES)).default("energetic"),
+  creatorProfile: z.object({
+    id: z.enum(keys(CREATOR_VOICES)),
+    voiceNotes: z.string().trim().max(240).default(""),
+    examples: z.string().trim().max(480).default(""),
+    exploreHooks: z.boolean().default(false),
+  }).optional(),
   // Personaje en el que centrar el guion (opcional) y configuración del top
   focusCharacter: z.string().trim().max(80).optional().default(""),
   topCount: z.union([z.literal(3), z.literal(5), z.literal(7), z.literal(10)]).default(5),
@@ -150,6 +165,7 @@ const inputSchema = z.object({
   spoilerLevel: z.enum(["none", "light", "full"]),
   language: z.enum(["es", "en"]).default("es"),
   extraInstructions: z.string().max(500).optional().default(""),
+  sceneContext: z.string().trim().max(500).default(""),
   // Noticia elegida en la pestaña Noticias para usarla como tema del guion
   newsContext: z.object({
     title: z.string().max(300),
@@ -159,6 +175,14 @@ const inputSchema = z.object({
   }).optional(),
 });
 
+const hookExplorationSchema = z.object({
+  hookApproach: z.string().trim().min(1).max(240),
+  alternateHook: z.object({
+    text: z.string().trim().min(1).max(480),
+    approach: z.string().trim().min(1).max(240),
+  }),
+});
+
 const within = <T>(p: Promise<T>, ms: number) =>
   Promise.race([p, new Promise<null>((resolve) => setTimeout(() => resolve(null), ms))]).catch(() => null);
 
@@ -166,7 +190,7 @@ router.post("/generate", async (req, res) => {
   const parsed = inputSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Revisa los datos del guion.", details: parsed.error.flatten() });
   const status = providerStatus();
-  if (!Object.values(status).some(Boolean)) return res.status(503).json({ error: "La IA no está configurada. Añade GEMINI_API_KEY, NVIDIA_API_KEY, SENSENOVA_API_KEY, NVIDIA_GEMMA_API_KEY u OPENROUTER_API_KEY al backend." });
+  if (!Object.values(status).some(Boolean)) return res.status(503).json({ error: "La IA no está configurada. Añade GEMINI_API_KEY, NVIDIA_API_KEY, SENSENOVA_API_KEY, NVIDIA_GEMMA_API_KEY, OPENROUTER_API_KEY o LU_LABS_API_KEY al backend." });
 
   try {
     const d = parsed.data;
@@ -174,7 +198,7 @@ router.post("/generate", async (req, res) => {
     // Tendencias y noticias en paralelo, con tope de 6 s: el resto del presupuesto (60 s en Netlify) es para la IA.
     const [trends, relatedNews] = await Promise.all([
       within(getAnimeTrends(d.anime.id), 6000),
-      wantsNews
+      wantsNews && !d.newsContext
         ? within(Promise.all([getAnimeTitles(d.anime.id), getNews()]).then(([titles, news]) => filterByTitles(news.items, titles).slice(0, 4)), 6000)
         : Promise.resolve(null),
     ]);
@@ -183,6 +207,22 @@ router.post("/generate", async (req, res) => {
     const seconds = Math.round(d.targetChars / 15);
     const sceneCount = Math.max(2, Math.round(d.targetChars / 200));
     const isEs = d.language === "es";
+    const profile = d.creatorProfile;
+    const exploreHooks = profile?.id === "libre" && profile.exploreHooks;
+    const voiceBlock = profile
+      ? `VOZ EDITORIAL DE LA CUENTA (aplícalo al gancho, la narración, el texto hablado del plan visual y el cierre):
+${CREATOR_VOICES[profile.id]}
+El perfil define el punto de vista y la forma de hablar. El tipo de contenido elegido define la estructura.
+Estilo de narración: ${NARRATIVE_STYLES[d.narrativeStyle]}
+${profile.voiceNotes ? `Preferencias de voz guardadas: ${profile.voiceNotes}\n` : ""}${profile.examples ? `Ejemplos del creador (imita su cadencia y vocabulario, sin copiar las frases ni usar su tema como contexto):\n${profile.examples}\n` : ""}`
+      : `CÓMO CONTARLO (tono): ${TONES[d.tone]}.
+El tipo de contenido y el tono son independientes: el tono cambia la actitud, el vocabulario, el ritmo, la puntuación y la emoción de la voz, pero NO cambia el tema ni la estructura del tipo de contenido. El tono debe notarse con claridad desde la primera frase y mantenerse de principio a fin (hook, narración, voiceover y CTA): el mismo tema contado con otro tono tendría que sonar a otra persona. No lo suavices hacia un tono neutro.
+
+VOZ Y PERSONA (respétalo en hook, narración, voiceover y CTA):
+- ${NARRATOR_GENDER[d.narratorGender]}
+- ${NARRATOR_AGE[d.narratorAge]}
+- Estilo de narración: ${NARRATIVE_STYLES[d.narrativeStyle]}
+- Público objetivo: ${AUDIENCES[d.audience]}`;
     const newsBlock = d.newsContext
       ? `NOTICIA BASE (es el tema principal del vídeo; cuéntala con tus palabras sin añadir datos que no aparezcan aquí):
 - ${d.newsContext.title}${d.newsContext.date ? ` (${d.newsContext.date.slice(0, 10)})` : ""}${d.newsContext.source ? ` · ${d.newsContext.source}` : ""}
@@ -194,22 +234,17 @@ ${relatedNews.map((n) => `- ${n.title} (${n.date.slice(0, 10)}, ${n.source})${n.
 
     const prompt = `Eres guionista y estratega de vídeos verticales cortos y experto en SEO de TikTok. Crea un guion original para TikTok sobre el anime indicado.
 Devuelve EXCLUSIVAMENTE JSON válido con estas claves:
-title, hook, narration, scenes (array de ${sceneCount} objetos {time, visual, voiceover, onScreenText}), cta, caption, hashtags (array), seoKeywords (array), postingTip (string).
+title, hook, narration, scenes (array de ${sceneCount} objetos {time, visual, voiceover, onScreenText}), cta, caption, hashtags (array), seoKeywords (array), postingTip (string)${exploreHooks ? ", hookApproach (string), alternateHook (objeto {text, approach})" : ""}.
 Idioma: ${isEs ? `español. Variante: ${DIALECTS[d.dialect]}` : "English"}.
 Anime: ${d.anime.title}. Géneros: ${d.anime.genres.join(", ")}.
 Descripción de referencia: ${d.anime.description.slice(0, 3500)}
 Personajes conocidos: ${d.anime.characters.join(", ")}.
+${d.sceneContext ? `ESCENA DE REFERENCIA PARA ESTE VIDEO: ${d.sceneContext}\n` : ""}
 QUÉ CONTAR (tipo de contenido): ${CONTENT_TYPES[d.contentType]}.${d.contentType === "ranking" ? ` Es un TOP ${d.topCount} de ${TOP_SUBJECTS[d.topSubject]} de este anime: exactamente ${d.topCount} puestos, numerados en cuenta atrás. Cada puesto nombra un elemento CONCRETO (por su nombre: personaje, escena, técnica, canción…) con una razón específica; nada de puestos genéricos o anónimos, tampoco el número 1. Usa solo elementos que conozcas con seguridad de esta obra.` : ""}${d.focusCharacter ? `\nPERSONAJE CENTRAL: ${d.focusCharacter}. Todo el guion gira en torno a este personaje.` : d.contentType === "analysis" ? "\nPERSONAJE CENTRAL: elige al personaje más interesante de la lista para analizarlo." : ""}
-CÓMO CONTARLO (tono): ${TONES[d.tone]}.
-El tipo de contenido y el tono son independientes: el tono cambia la actitud, el vocabulario, el ritmo, la puntuación y la emoción de la voz, pero NO cambia el tema ni la estructura del tipo de contenido. El tono debe notarse con claridad desde la primera frase y mantenerse de principio a fin (hook, narración, voiceover y CTA): el mismo tema contado con otro tono tendría que sonar a otra persona. No lo suavices hacia un tono neutro.
+${voiceBlock}
+${exploreHooks ? `EXPLORACIÓN: escribe dos ganchos breves que conduzcan a la misma narración y se distingan por su tratamiento (por ejemplo, reflexión y humor, o suspenso y análisis). Pon el principal en hook y un segundo en alternateHook.text. En hookApproach y alternateHook.approach describe el enfoque de voz de cada uno en una frase breve reutilizable en otros videos, sin referirte al anime ni a la escena.\n` : ""}
 
-VOZ Y PERSONA (respétalo en hook, narración, voiceover y CTA):
-- ${NARRATOR_GENDER[d.narratorGender]}
-- ${NARRATOR_AGE[d.narratorAge]}
-- Estilo de narración: ${NARRATIVE_STYLES[d.narrativeStyle]}
-- Público objetivo: ${AUDIENCES[d.audience]}
-
-LONGITUD: el campo "narration" debe tener aproximadamente ${d.targetChars} caracteres contando espacios (unas ${words} palabras, ~${seconds} segundos de locución). Ni mucho más corto ni más largo.
+LONGITUD: ${profile ? 'El texto de "hook", "narration" y "cta" sumado' : 'El campo "narration"'} debe tener aproximadamente ${d.targetChars} caracteres contando espacios (unas ${words} palabras, ~${seconds} segundos de locución). Ni mucho más corto ni más largo.${profile ? ' El gancho, el cuerpo y el cierre son piezas consecutivas: no repitas el gancho ni el cierre en "narration" y adapta el plan visual a la duración total. La primera locución del plan visual empieza con el texto exacto de "hook".' : ""}
 Spoilers: ${d.spoilerLevel}. ${d.spoilerLevel === "none" ? "No reveles giros, muertes ni acontecimientos argumentales importantes." : ""}
 
 DATOS DE TENDENCIA REALES (AniList, actualizados):
@@ -226,7 +261,17 @@ No inventes datos específicos, episodios, citas ni declaraciones. Si la informa
 Instrucciones adicionales: ${d.extraInstructions || "Ninguna"}`;
 
     const { data, provider, model } = await generateJson(prompt, d.providerOrder);
-    const script = data as { narration?: string };
+    const script = data as { narration?: string; hook?: string; hookApproach?: unknown; alternateHook?: unknown };
+    if (exploreHooks) {
+      const alternatives = hookExplorationSchema.safeParse(script);
+      if (alternatives.success && alternatives.data.alternateHook.text !== script.hook?.trim()
+        && alternatives.data.alternateHook.approach.toLowerCase() !== alternatives.data.hookApproach.toLowerCase()) {
+        Object.assign(script, alternatives.data);
+      } else {
+        delete script.hookApproach;
+        delete script.alternateHook;
+      }
+    }
     const stats = { narrationChars: script.narration?.length ?? 0, targetChars: d.targetChars };
     res.json({ script, provider, model, stats, trends, newsUsed: d.newsContext ? 1 : relatedNews?.length ?? 0 });
   } catch (error) {
