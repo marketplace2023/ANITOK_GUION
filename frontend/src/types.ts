@@ -5,6 +5,12 @@ export type Anime = {
   episodes?: number; seasonYear?: number; format?: string; status?: string;
   characters?: { edges: { node: { name: { full: string }; image?: { large?: string } } }[] };
 };
+export type LiveChartImage = { id: string; label: string; url: string; thumbnail: string; copyright: string };
+export type LiveChartResult = {
+  status: "available" | "not-found" | "unavailable"; sourceUrl: string; id?: number; title?: string;
+  synopsis?: string; synopsisSource?: string; studios?: string[]; premiere?: string; rating?: number;
+  nextEpisode?: number; images: LiveChartImage[]; galleryAvailable?: boolean;
+};
 export type GeneratedScript = {
   title: string; hook: string; narration: string;
   scenes: { time: string; visual: string; voiceover: string; onScreenText: string }[];

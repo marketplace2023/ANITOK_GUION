@@ -13,6 +13,7 @@ import {
 } from "../creatorProfiles";
 import type { Anime, AnimeTrends, GenerateResponse, NewsItem } from "../types";
 import PageHeader from "../components/PageHeader";
+import AnimeCover from "../components/AnimeCover";
 import AnimePicker from "../components/AnimePicker";
 import { BlurFade } from "@/components/ui/blur-fade";
 import { BorderBeam } from "@/components/ui/border-beam";
@@ -76,16 +77,16 @@ const CHARACTER_TYPES = new Set(["analysis", "scene_analysis", "relationship", "
 const spoilerOptions = [["none", "Sin spoilers"], ["light", "Leves"], ["full", "Completos"]];
 const CREATIVE_CENTER = "https://ads.tiktok.com/business/creativecenter/inspiration/popular/hashtag/pc/es";
 const momentumStyle: Record<AnimeTrends["momentum"], string> = {
-  "explosivo": "bg-[#3b1d1d] text-[#ffad8a]",
-  "en alza": "bg-[#18302a] text-[#8ce5bf]",
-  "estable": "bg-[#1d2436] text-[#a9b5cf]",
-  "en baja": "bg-[#2a2233] text-[#b7a5c9]",
+  "explosivo": "bg-warning-surface text-warning",
+  "en alza": "bg-success-surface text-success",
+  "estable": "bg-panel-2 text-muted",
+  "en baja": "bg-violet-deep text-muted",
 };
 
 const tag = (h: string) => (h.startsWith("#") ? h : `#${h}`);
 
 function Field({ label, hint, htmlFor, children }: { label: string; hint?: string; htmlFor?: string; children: ReactNode }) {
-  const labelClass = "text-[11px] font-bold tracking-[0.14em] text-[#a3acc0]";
+  const labelClass = "text-[11px] font-bold tracking-[0.14em] text-muted";
   return (
     <div>
       <div className="mb-2 flex items-baseline justify-between gap-2">
@@ -97,8 +98,8 @@ function Field({ label, hint, htmlFor, children }: { label: string; hint?: strin
   );
 }
 
-const selectCls = "h-12 w-full rounded-xl border border-line-strong bg-ink/60 pl-4 pr-10 text-white outline-none transition focus:border-violet";
-const textAreaCls = "w-full resize-y rounded-xl border border-line-strong bg-ink/60 px-4 py-3 text-sm text-white outline-none placeholder:text-subtle focus:border-violet";
+const selectCls = "h-12 w-full rounded-xl border border-line-strong bg-ink/60 pl-4 pr-10 text-foreground outline-none transition focus:border-violet";
+const textAreaCls = "w-full resize-y rounded-xl border border-line-strong bg-ink/60 px-4 py-3 text-sm text-foreground outline-none placeholder:text-subtle focus:border-violet";
 const disclosureCls = "cursor-pointer text-sm font-medium text-violet-soft focus-visible:outline-2 focus-visible:outline-violet-soft";
 
 function TrendPanel({ trends }: { trends: AnimeTrends }) {
@@ -112,10 +113,10 @@ function TrendPanel({ trends }: { trends: AnimeTrends }) {
         <span className="text-[11px] text-subtle">Tendencia AniList · alimenta el guion y el SEO</span>
       </div>
       <div className="mt-3 grid grid-cols-3 gap-2">
-        <Stat label="Ranking">{trends.globalTrendingRank ? <>#<NumberTicker value={trends.globalTrendingRank} className="text-white" /></> : "—"}</Stat>
+        <Stat label="Ranking">{trends.globalTrendingRank ? <>#<NumberTicker value={trends.globalTrendingRank} className="text-foreground" /></> : "—"}</Stat>
         <Stat label="Crecim. 7 días">
           {trends.popularityGrowth7d !== null ? (
-            <span className={cn("inline-flex items-center", trends.popularityGrowth7d >= 0 ? "text-[#8ce5bf]" : "text-[#ffad8a]")}>
+            <span className={cn("inline-flex items-center", trends.popularityGrowth7d >= 0 ? "text-success" : "text-warning")}>
               {trends.popularityGrowth7d >= 0 ? <RiArrowUpLine className="size-4" /> : <RiArrowDownLine className="size-4" />}
               <NumberTicker value={Math.abs(trends.popularityGrowth7d)} decimalPlaces={1} className="text-inherit" />%
             </span>
@@ -127,7 +128,7 @@ function TrendPanel({ trends }: { trends: AnimeTrends }) {
       </div>
       {trends.topTags.length > 0 && (
         <div className="no-scrollbar -mx-3.5 mt-3 flex gap-1.5 overflow-x-auto px-3.5">
-          {trends.topTags.map((t) => <span key={t} className="shrink-0 rounded-md bg-[#1f1a33] px-2 py-1 text-[11px] text-[#b9a3ff]">{t}</span>)}
+          {trends.topTags.map((t) => <span key={t} className="shrink-0 rounded-md bg-violet-deep px-2 py-1 text-[11px] text-violet-soft">{t}</span>)}
         </div>
       )}
       <a href={CREATIVE_CENTER} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-violet-soft">
@@ -140,7 +141,7 @@ function TrendPanel({ trends }: { trends: AnimeTrends }) {
 function Stat({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="rounded-xl bg-panel-2 px-2.5 py-2">
-      <b className="block truncate font-display text-base font-semibold text-white">{children}</b>
+      <b className="block truncate font-display text-base font-semibold text-foreground">{children}</b>
       <small className="mt-0.5 block truncate text-[10px] tracking-wide text-subtle">{label}</small>
     </div>
   );
@@ -149,7 +150,7 @@ function Stat({ label, children }: { label: string; children: ReactNode }) {
 function CopyButton({ text, label = "Copiar", id, copied, onCopy }: { text: string; label?: string; id: string; copied: string; onCopy: (id: string, text: string) => void }) {
   const done = copied === id;
   return (
-    <button onClick={() => onCopy(id, text)} className={cn("inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition", done ? "border-mint/40 text-[#8ce5bf]" : "border-line-strong text-muted active:bg-panel-2")}>
+    <button onClick={() => onCopy(id, text)} className={cn("inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition", done ? "border-mint/40 text-success" : "border-line-strong text-muted active:bg-panel-2")}>
       {done ? <RiCheckLine /> : <RiFileCopyLine />} {done ? "Copiado" : label}
     </button>
   );
@@ -159,7 +160,7 @@ function Section({ title, action, children }: { title: string; action?: ReactNod
   return (
     <div className="border-t border-line py-4">
       <div className="mb-2.5 flex items-center justify-between gap-2">
-        <small className="text-[11px] font-bold tracking-[0.14em] text-[#9c87e8]">{title}</small>
+        <small className="text-[11px] font-bold tracking-[0.14em] text-violet-soft">{title}</small>
         {action}
       </div>
       {children}
@@ -298,7 +299,7 @@ export default function Generator() {
     <div className="grid grid-cols-1 gap-6">
       <PageHeader eyebrow="AI SCRIPT STUDIO" title="Generador de" highlight="guiones" subtitle="Elige la cuenta y qué quieres contar." />
 
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
         {/* Formulario */}
         <BlurFade delay={0.05}>
           <fieldset disabled={busy} className="grid min-w-0 grid-cols-1 gap-5 rounded-3xl border border-line bg-panel p-4 sm:p-6">
@@ -310,7 +311,7 @@ export default function Generator() {
                   return (
                     <label key={id} className={cn(
                       "flex min-h-17 cursor-pointer flex-col justify-center gap-1 rounded-xl border px-3 py-2.5 transition focus-within:ring-2 focus-within:ring-violet-soft",
-                      selected ? "border-violet bg-violet-deep text-white" : "border-line-strong bg-ink/60 text-muted hover:text-white",
+                      selected ? "border-violet bg-violet-deep text-foreground" : "border-line-strong bg-ink/60 text-muted hover:text-foreground",
                     )}>
                       <input type="radio" name="creator-profile" className="sr-only" checked={selected} onChange={() => {
                         setSettings((current) => ({ ...current, selected: id }));
@@ -329,7 +330,7 @@ export default function Generator() {
                 <div className="flex items-start gap-3">
                   <RiNewspaperLine className="mt-0.5 size-5 shrink-0 text-violet-soft" />
                   <div className="min-w-0 flex-1">
-                    <small className="text-[11px] font-bold tracking-[0.14em] text-[#9c87e8]">NOTICIA BASE · {news.source}</small>
+                    <small className="text-[11px] font-bold tracking-[0.14em] text-violet-soft">NOTICIA BASE · {news.source}</small>
                     <a href={news.link} target="_blank" rel="noreferrer" className="mt-1 block text-sm font-semibold leading-snug hover:underline">{news.title}</a>
                   </div>
                   <button onClick={() => setNews(undefined)} aria-label="Quitar noticia" className="grid size-8 shrink-0 place-items-center rounded-lg text-muted active:bg-panel-2"><RiCloseLine className="size-5" /></button>
@@ -340,8 +341,8 @@ export default function Generator() {
             <Field label="ANIME">
               {anime && !picking ? (
                 <div>
-                  <div className="flex items-center gap-3 rounded-2xl border border-[#34304c] bg-[#19182a] p-2.5">
-                    {anime.coverImage?.large && <img src={anime.coverImage.large} alt="" className="h-16 w-12 shrink-0 rounded-lg object-cover" />}
+                  <div className="flex items-center gap-3 rounded-2xl border border-line-strong bg-panel-2 p-2.5">
+                    <AnimeCover anime={anime} className="h-20 w-14 rounded-lg" />
                     <div className="min-w-0 flex-1">
                       <b className="block truncate text-[15px]">{title}</b>
                       <small className="mt-0.5 block truncate text-xs text-muted">{anime.genres?.slice(0, 3).join(" · ")}</small>
@@ -365,7 +366,7 @@ export default function Generator() {
                 {quickTypes.map(([value, label]) => (
                   <button key={value} type="button" aria-pressed={type === value} onClick={() => setType(value)} className={cn(
                     "min-h-9 rounded-lg border px-3 py-1.5 text-left text-sm transition focus-visible:outline-2 focus-visible:outline-violet-soft",
-                    type === value ? "border-violet bg-violet-deep text-violet-soft" : "border-line-strong bg-ink/60 text-muted hover:text-white",
+                    type === value ? "border-violet bg-violet-deep text-violet-soft" : "border-line-strong bg-ink/60 text-muted hover:text-foreground",
                   )}>{label}</button>
                 ))}
               </div>
@@ -388,7 +389,7 @@ export default function Generator() {
                     {topCounts.map((n) => (
                       <button key={n} onClick={() => setTopCount(n)} className={cn(
                         "h-11 rounded-xl border text-sm font-semibold transition active:scale-95",
-                        topCount === n ? "border-violet bg-[#30234d] text-violet-soft" : "border-line-strong bg-ink/60 text-[#9da6b8]"
+                        topCount === n ? "border-violet bg-violet-deep text-violet-soft" : "border-line-strong bg-ink/60 text-muted"
                       )}>Top {n}</button>
                     ))}
                   </div>
@@ -398,7 +399,7 @@ export default function Generator() {
                     {topSubjects.map(([v, l]) => (
                       <button key={v} onClick={() => setTopSubject(v)} className={cn(
                         "h-9 rounded-full border px-3.5 text-sm transition active:scale-95",
-                        topSubject === v ? "border-violet bg-[#30234d] text-violet-soft" : "border-line-strong bg-ink/60 text-[#9da6b8]"
+                        topSubject === v ? "border-violet bg-violet-deep text-violet-soft" : "border-line-strong bg-ink/60 text-muted"
                       )}>{l}</button>
                     ))}
                   </div>
@@ -437,7 +438,7 @@ export default function Generator() {
                 {QUICK_DURATIONS.map((seconds) => (
                   <button key={seconds} type="button" aria-pressed={duration === seconds} onClick={() => setDurationOverride(seconds)} className={cn(
                     "h-10 rounded-xl border text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-violet-soft",
-                    duration === seconds ? "border-violet bg-violet-deep text-violet-soft" : "border-line-strong bg-ink/60 text-muted hover:text-white",
+                    duration === seconds ? "border-violet bg-violet-deep text-violet-soft" : "border-line-strong bg-ink/60 text-muted hover:text-foreground",
                   )}>{seconds} s</button>
                 ))}
               </div>
@@ -447,7 +448,7 @@ export default function Generator() {
             <Field label="SPOILERS">
               <div className="grid grid-cols-3 gap-1 rounded-xl border border-line-strong bg-ink/60 p-1">
                 {spoilerOptions.map(([v, l]) => (
-                  <button key={v} type="button" aria-pressed={spoilers === v} onClick={() => setSpoilers(v)} className={cn("h-10 rounded-lg text-sm font-medium transition", spoilers === v ? "bg-[#30234d] text-violet-soft" : "text-[#9da6b8]")}>{l}</button>
+                  <button key={v} type="button" aria-pressed={spoilers === v} onClick={() => setSpoilers(v)} className={cn("h-10 rounded-lg text-sm font-medium transition", spoilers === v ? "bg-violet-deep text-violet-soft" : "text-muted")}>{l}</button>
                 ))}
               </div>
             </Field>
@@ -500,7 +501,7 @@ export default function Generator() {
               </div>
             </details>
 
-            {error && <div role="alert" className="rounded-xl border border-[#743b49] bg-[#321c28] p-3 text-sm text-danger">{error}</div>}
+            {error && <div role="alert" className="rounded-xl border border-danger-line bg-danger-surface p-3 text-sm text-danger">{error}</div>}
 
             {/* En móvil el botón queda fijo sobre la barra de pestañas */}
             <div className="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] z-10 -mx-1 lg:static lg:mx-0">
@@ -522,13 +523,13 @@ export default function Generator() {
             {busy && <BorderBeam size={120} duration={4} colorFrom="#8b5cf6" colorTo="#22d3ee" />}
             <div className="flex items-center justify-between gap-3">
               <div>
-                <div className="text-[11px] font-bold tracking-[0.2em] text-[#9c87e8]">RESULTADO</div>
+                <div className="text-[11px] font-bold tracking-[0.2em] text-violet-soft">RESULTADO</div>
                 <h2 className="mt-1 font-display text-lg font-semibold">Tu guion</h2>
               </div>
               {result && (
                 <div className="flex gap-1.5">
                   {canShare && <IconBtn label="Compartir" onClick={share}><RiShareForwardLine /></IconBtn>}
-                  <IconBtn label={copied === "all" ? "Copiado" : "Copiar todo"} onClick={() => copy("all", fullText)}>{copied === "all" ? <RiCheckLine className="text-[#8ce5bf]" /> : <RiFileCopyLine />}</IconBtn>
+                  <IconBtn label={copied === "all" ? "Copiado" : "Copiar todo"} onClick={() => copy("all", fullText)}>{copied === "all" ? <RiCheckLine className="text-success" /> : <RiFileCopyLine />}</IconBtn>
                   <IconBtn label="Descargar .txt" onClick={download}><RiDownload2Line /></IconBtn>
                 </div>
               )}
@@ -548,7 +549,7 @@ export default function Generator() {
                 <h3 className="mt-3 font-display text-xl font-semibold leading-snug">{result.title}</h3>
 
                 <div className="my-3 flex flex-wrap items-center gap-2">
-                  <button type="button" onClick={() => copy("recording", recordingText)} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-violet px-3.5 text-sm font-semibold text-white hover:bg-[#7046d1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-soft">
+                  <button type="button" onClick={() => copy("recording", recordingText)} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-violet px-3.5 text-sm font-semibold text-on-accent hover:bg-[#7046d1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-soft">
                     {copied === "recording" ? <RiCheckLine /> : <RiFileCopyLine />}
                     {copied === "recording" ? "Texto copiado" : "Copiar texto para grabar"}
                   </button>
@@ -567,7 +568,7 @@ export default function Generator() {
                             <input type="radio" name="script-hook" checked={useAlternate === option.alternate} onChange={() => setUseAlternate(option.alternate)} className="mt-1 size-4 shrink-0 accent-violet" />
                             <span className="min-w-0">
                               <span className="block text-xs text-violet-soft">{option.approach}</span>
-                              <span className="mt-1 block text-sm font-semibold leading-snug text-[#e4dcff]">{option.text}</span>
+                              <span className="mt-1 block text-sm font-semibold leading-snug text-foreground">{option.text}</span>
                             </span>
                           </label>
                         ))}
@@ -580,17 +581,17 @@ export default function Generator() {
                     </>
                   ) : (
                     <>
-                      <p className="text-lg font-semibold leading-snug text-[#e4dcff]">{hook}</p>
+                      <p className="text-lg font-semibold leading-snug text-foreground">{hook}</p>
                       {generation.exploreHooks && <p className="mt-2 text-xs text-muted">La IA devolvió un solo gancho.</p>}
                     </>
                   )}
                 </Section>
 
                 <Section title="NARRACIÓN" action={<CopyButton id="narration" text={result.narration} copied={copied} onCopy={copy} />}>
-                  <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-[#d5d9e6]">{result.narration}</p>
+                  <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-foreground">{result.narration}</p>
                 </Section>
 
-                <Section title="CIERRE"><p className="text-[15px] text-[#d5d9e6]">{result.cta}</p></Section>
+                <Section title="CIERRE"><p className="text-[15px] text-foreground">{result.cta}</p></Section>
 
                 {result.scenes?.length > 0 && (
                   <Section title="PLAN VISUAL">
@@ -600,7 +601,7 @@ export default function Generator() {
                           <span className="absolute -left-[21px] top-1 size-2.5 rounded-full bg-violet ring-4 ring-panel" />
                           <b className="text-xs font-semibold text-violet-soft">{s.time}</b>
                           <p className="mt-0.5 text-sm font-semibold">{s.visual}</p>
-                          <p className="mt-1 text-sm leading-relaxed text-[#aeb6c8]">{i === 0 && hook !== result.hook ? s.voiceover?.replace(result.hook, () => hook) : s.voiceover}</p>
+                          <p className="mt-1 text-sm leading-relaxed text-muted">{i === 0 && hook !== result.hook ? s.voiceover?.replace(result.hook, () => hook) : s.voiceover}</p>
                           <small className="mt-1.5 inline-block rounded-md bg-panel-2 px-2 py-1 text-[11px] text-muted">EN PANTALLA: {s.onScreenText}</small>
                         </li>
                       ))}
@@ -609,23 +610,23 @@ export default function Generator() {
                 )}
 
                 <Section title="CAPTION + HASHTAGS" action={<CopyButton id="caption" text={captionText} label="Copiar para TikTok" copied={copied} onCopy={copy} />}>
-                  <p className="text-[15px] text-[#d5d9e6]">{result.caption}</p>
+                  <p className="text-[15px] text-foreground">{result.caption}</p>
                   <div className="mt-3 flex flex-wrap gap-1.5">
-                    {result.hashtags?.map((h) => <span key={h} className="inline-flex items-center rounded-lg border border-[#4b3d68] bg-violet-deep px-2.5 py-1 text-[13px] text-[#c9b8ff]"><RiHashtag className="size-3" />{tag(h).slice(1)}</span>)}
+                    {result.hashtags?.map((h) => <span key={h} className="inline-flex items-center rounded-lg border border-line-strong bg-violet-deep px-2.5 py-1 text-[13px] text-violet-soft"><RiHashtag className="size-3" />{tag(h).slice(1)}</span>)}
                   </div>
                 </Section>
 
                 {result.seoKeywords && result.seoKeywords.length > 0 && (
                   <Section title="SEO · BÚSQUEDAS EN TIKTOK">
                     <div className="flex flex-wrap gap-1.5">
-                      {result.seoKeywords.map((k) => <span key={k} className="inline-flex items-center gap-1.5 rounded-full border border-[#3a3159] bg-[#221c38] px-3 py-1.5 text-[13px] text-violet-soft"><RiSearchLine className="size-3.5" /> {k}</span>)}
+                      {result.seoKeywords.map((k) => <span key={k} className="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-violet-deep px-3 py-1.5 text-[13px] text-violet-soft"><RiSearchLine className="size-3.5" /> {k}</span>)}
                     </div>
                   </Section>
                 )}
 
                 {result.postingTip && (
                   <Section title="CUÁNDO PUBLICAR">
-                    <p className="flex gap-2.5 text-[15px] leading-relaxed text-[#d5d9e6]"><RiCalendarEventLine className="mt-0.5 size-5 shrink-0 text-violet-soft" />{result.postingTip}</p>
+                    <p className="flex gap-2.5 text-[15px] leading-relaxed text-foreground"><RiCalendarEventLine className="mt-0.5 size-5 shrink-0 text-violet-soft" />{result.postingTip}</p>
                   </Section>
                 )}
               </div>
@@ -644,7 +645,7 @@ export default function Generator() {
 
 function IconBtn({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
   return (
-    <button onClick={onClick} title={label} aria-label={label} className="grid size-10 place-items-center rounded-xl border border-line-strong bg-ink/60 text-lg text-[#c6cbd8] transition active:scale-95 active:bg-panel-2">
+    <button onClick={onClick} title={label} aria-label={label} className="grid size-10 place-items-center rounded-xl border border-line-strong bg-ink/60 text-lg text-foreground transition active:scale-95 active:bg-panel-2">
       {children}
     </button>
   );

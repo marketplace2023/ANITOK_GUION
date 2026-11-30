@@ -201,7 +201,7 @@ export function PlaceholdersAndVanishInput({
         value={value}
         type="text"
         className={cn(
-          "w-full relative text-base z-50 border-none text-white bg-transparent h-full rounded-full focus:outline-none focus:ring-0 pl-5 sm:pl-10 pr-16",
+          "w-full relative text-base z-50 border-none text-foreground bg-transparent h-full rounded-full focus:outline-none focus:ring-0 pl-5 sm:pl-10 pr-16",
           animating && "text-transparent dark:text-transparent"
         )}
       />
@@ -222,7 +222,7 @@ export function PlaceholdersAndVanishInput({
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="text-white h-4 w-4"
+          className="text-on-accent h-4 w-4"
         >
           <path stroke="none" d="M0 0h24v24H0z" fill="none" />
           <motion.path

@@ -6,6 +6,7 @@ import { BlurFade } from "@/components/ui/blur-fade";
 import { ShimmerButton } from "@/components/ui/shimmer-button";
 import { DotPattern } from "@/components/ui/dot-pattern";
 import { Spotlight } from "@/components/ui/spotlight-new";
+import { ThemeControl } from "../theme";
 
 export default function Login({ reason }: { reason?: "expired" | "not-configured" | "offline" }) {
   const { login } = useAuth();
@@ -24,17 +25,18 @@ export default function Login({ reason }: { reason?: "expired" | "not-configured
     finally { setBusy(false); }
   }
 
-  const inputCls = "h-13 w-full rounded-xl border border-line-strong bg-ink/70 pl-11 pr-4 text-white outline-none transition placeholder:text-subtle focus:border-violet";
+  const inputCls = "h-13 w-full rounded-xl border border-line-strong bg-ink/70 pl-11 pr-4 text-foreground outline-none transition placeholder:text-subtle focus:border-violet";
 
   return (
-    <div className="relative flex min-h-dvh items-center justify-center overflow-hidden px-4 py-10">
+    <div className="relative flex min-h-dvh items-center justify-center overflow-hidden px-4 py-8 sm:py-12">
+      <div className="absolute right-4 top-4 z-20"><ThemeControl compact /></div>
       <Spotlight width={480} height={1000} smallWidth={200} translateY={-300} duration={10} />
       <DotPattern className="text-violet/20 [mask-image:radial-gradient(420px_circle_at_50%_30%,white,transparent)]" />
 
-      <BlurFade className="relative z-10 w-full max-w-sm">
+      <BlurFade className="relative z-10 w-full max-w-md">
         <div className="mb-8 flex flex-col items-center text-center">
           <div className="grid size-16 place-items-center rounded-2xl bg-linear-to-br from-violet to-[#4c35b5] shadow-[0_12px_40px_-8px_#8b5cf6]">
-            <RiMovie2Line className="size-8 text-white" />
+            <RiMovie2Line className="size-8 text-on-accent" />
           </div>
           <h1 className="mt-5 font-display text-3xl font-semibold tracking-tight">AnimeTok <span className="text-gradient">AI</span></h1>
           <p className="mt-1.5 text-sm text-muted">Tu estudio privado de guiones para TikTok</p>
@@ -51,7 +53,7 @@ export default function Login({ reason }: { reason?: "expired" | "not-configured
           )}
 
           <label className="grid gap-2">
-            <span className="text-[11px] font-bold tracking-[0.14em] text-[#a3acc0]">USUARIO</span>
+            <span className="text-[11px] font-bold tracking-[0.14em] text-muted">USUARIO</span>
             <span className="relative">
               <RiUser3Line className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-subtle" />
               <input value={user} onChange={(e) => setUser(e.target.value)} autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="admin" className={inputCls} />
@@ -59,7 +61,7 @@ export default function Login({ reason }: { reason?: "expired" | "not-configured
           </label>
 
           <label className="grid gap-2">
-            <span className="text-[11px] font-bold tracking-[0.14em] text-[#a3acc0]">CONTRASEÑA</span>
+            <span className="text-[11px] font-bold tracking-[0.14em] text-muted">CONTRASEÑA</span>
             <span className="relative">
               <RiLock2Line className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-subtle" />
               <input value={password} onChange={(e) => setPassword(e.target.value)} type={show ? "text" : "password"} autoComplete="current-password" placeholder="••••••••••" className={`${inputCls} pr-12`} />
@@ -69,7 +71,7 @@ export default function Login({ reason }: { reason?: "expired" | "not-configured
             </span>
           </label>
 
-          {error && <div role="alert" className="rounded-xl border border-[#743b49] bg-[#321c28] p-3 text-sm text-danger">{error}</div>}
+          {error && <div role="alert" className="rounded-xl border border-danger-line bg-danger-surface p-3 text-sm text-danger">{error}</div>}
 
           <ShimmerButton type="submit" disabled={busy || reason === "not-configured"} background="linear-gradient(100deg,#8b5cf6,#6247d6)" className="mt-1 h-13 w-full text-base font-semibold disabled:opacity-50">
             {busy ? "Entrando…" : "Entrar"}
@@ -83,7 +85,7 @@ export default function Login({ reason }: { reason?: "expired" | "not-configured
 
 function Notice({ tone, children }: { tone: "info" | "warn"; children: React.ReactNode }) {
   return (
-    <div className={tone === "warn" ? "rounded-xl border border-[#5c4520] bg-[#2b2214] p-3 text-sm leading-relaxed text-[#ffcf8a]" : "rounded-xl border border-violet/30 bg-violet-deep/60 p-3 text-sm text-violet-soft"}>
+    <div className={tone === "warn" ? "rounded-xl border border-warning-line bg-warning-surface p-3 text-sm leading-relaxed text-warning" : "rounded-xl border border-violet/30 bg-violet-deep/60 p-3 text-sm text-violet-soft"}>
       {children}
     </div>
   );

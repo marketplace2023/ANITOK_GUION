@@ -28,11 +28,11 @@ export default function NewsCard({ item, featured = false, onUse }: { item: News
     </div>
   );
   const actions = (
-    <div className="mt-3 flex gap-2">
-      <a href={item.link} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line-strong px-3 text-xs font-medium text-[#c6cbd8] active:bg-panel-2">
+    <div className="mt-3 flex flex-wrap gap-2">
+      <a href={item.link} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-line-strong px-3 text-xs font-medium text-foreground hover:bg-panel-2 active:bg-panel-2">
         Leer <RiExternalLinkLine />
       </a>
-      <button onClick={use} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-violet-deep px-3 text-xs font-semibold text-violet-soft active:scale-95">
+      <button onClick={use} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-violet-deep px-3 text-xs font-semibold text-violet-soft hover:bg-violet/25 active:scale-95">
         <RiMagicLine /> Crear guion
       </button>
     </div>
@@ -40,9 +40,9 @@ export default function NewsCard({ item, featured = false, onUse }: { item: News
 
   if (featured) {
     return (
-      <article className="overflow-hidden rounded-2xl border border-line bg-panel">
+      <article className="grid overflow-hidden rounded-2xl border border-line bg-panel sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         {item.image ? (
-          <img src={item.image} alt="" loading="lazy" className="aspect-video w-full object-cover" />
+          <img src={item.image} alt="" loading="lazy" className="aspect-video size-full object-cover sm:min-h-64" />
         ) : (
           <div className="grid aspect-video place-items-center bg-panel-2 text-subtle"><RiNewspaperLine className="size-10" /></div>
         )}
@@ -58,7 +58,7 @@ export default function NewsCard({ item, featured = false, onUse }: { item: News
 
   return (
     <article className="flex gap-3 rounded-2xl border border-line bg-panel p-3">
-      <div className={cn("size-20 shrink-0 overflow-hidden rounded-xl bg-panel-2", !item.image && "grid place-items-center text-subtle")}>
+      <div className={cn("size-14 shrink-0 overflow-hidden rounded-xl bg-panel-2 sm:size-20", !item.image && "grid place-items-center text-subtle")}>
         {item.image ? <img src={item.image} alt="" loading="lazy" className="size-full object-cover" /> : <RiNewspaperLine className="size-7" />}
       </div>
       <div className="min-w-0 flex-1">

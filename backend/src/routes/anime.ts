@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getAnimeTrends } from "../trends.js";
 import { getAnimeTitles, memo, queryAniList } from "../anilist.js";
 import { filterByTitles, getNews } from "../news.js";
+import { downloadLiveChartImage, getLiveChart } from "../livechart.js";
 
 const router = Router();
 
@@ -74,6 +75,24 @@ router.get("/trending", async (_req, res, next) => {
 });
 
 const validId = (v: string) => { const id = Number(v); return Number.isInteger(id) && id > 0 ? id : null; };
+
+router.get("/:id/livechart", async (req, res) => {
+  const id = validId(req.params.id);
+  if (!id) return res.status(400).json({ error: "ID inválido." });
+  try { res.set("Cache-Control", "private, no-store").json(await getLiveChart(id)); }
+  catch { res.status(502).json({ error: "No se pudo consultar la información adicional. AniList sigue disponible." }); }
+});
+
+router.get("/:id/livechart/images/:visualId", async (req, res) => {
+  const id = validId(req.params.id);
+  const visualId = req.params.visualId;
+  if (!id || !/^(poster|\d{1,12})$/.test(visualId)) return res.status(400).json({ error: "Imagen inválida." });
+  try {
+    const file = await downloadLiveChartImage(id, visualId);
+    if (!file) return res.status(404).json({ error: "Imagen no encontrada." });
+    res.set({ "Content-Type": file.type, "Content-Disposition": `attachment; filename="${file.filename}"`, "Cache-Control": "private, no-store" }).send(file.body);
+  } catch { res.status(502).json({ error: "No se pudo descargar la imagen. Inténtalo más tarde." }); }
+});
 
 router.get("/:id", async (req, res, next) => {
   const id = validId(req.params.id);

@@ -51,22 +51,22 @@ export default function News() {
       <BlurFade delay={0.05} className="grid gap-3">
         <div className="grid grid-cols-3 gap-1 rounded-xl border border-line-strong bg-panel p-1">
           {LANGS.map(([v, l]) => (
-            <button key={v} onClick={() => setLang(v)} className={cn("h-10 rounded-lg text-sm font-medium transition", lang === v ? "bg-[#30234d] text-violet-soft" : "text-[#9da6b8]")}>{l}</button>
+            <button key={v} onClick={() => setLang(v)} className={cn("h-10 rounded-lg text-sm font-medium transition", lang === v ? "bg-violet-deep text-violet-soft" : "text-muted")}>{l}</button>
           ))}
         </div>
         <div className="relative">
           <RiSearchLine className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-subtle" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filtrar: One Piece, temporada, película…" className="h-12 w-full rounded-xl border border-line-strong bg-panel pl-11 pr-4 text-white outline-none placeholder:text-subtle focus:border-violet" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filtrar: One Piece, temporada, película…" className="h-12 w-full rounded-xl border border-line-strong bg-panel pl-11 pr-4 text-foreground outline-none placeholder:text-subtle focus:border-violet" />
         </div>
         {meta && (
-          <div className="flex items-center justify-between gap-2 text-xs text-subtle">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
             <span>Actualizado {timeAgo(meta.updatedAt)} · {filtered.length} noticias{meta.failed.length ? ` · sin respuesta: ${meta.failed.join(", ")}` : ""}</span>
             <button onClick={() => load(lang)} disabled={loading} className="inline-flex items-center gap-1 font-medium text-violet-soft disabled:opacity-50"><RiRefreshLine className={cn(loading && "animate-spin")} /> Recargar</button>
           </div>
         )}
       </BlurFade>
 
-      {error && <div className="rounded-xl border border-[#743b49] bg-[#321c28] p-3 text-sm text-danger">{error}</div>}
+      {error && <div className="rounded-xl border border-danger-line bg-danger-surface p-3 text-sm text-danger">{error}</div>}
 
       {loading && !items.length ? (
         <div className="grid gap-3">
@@ -74,8 +74,8 @@ export default function News() {
           {Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-28 animate-pulse rounded-2xl bg-panel" />)}
         </div>
       ) : filtered.length ? (
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-          {first && <BlurFade className="lg:col-span-2"><NewsCard item={first} featured /></BlurFade>}
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          {first && <BlurFade className="md:col-span-2"><NewsCard item={first} featured /></BlurFade>}
           {rest.map((n, i) => <BlurFade key={n.id} delay={0.02 * (i % 10)} inView><NewsCard item={n} /></BlurFade>)}
         </div>
       ) : (

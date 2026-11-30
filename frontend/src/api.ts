@@ -40,6 +40,8 @@ export const getTrendingAnime = () => request<{ results: Anime[] }>("/anime/tren
 export const getAnime = (id: number) => request<Anime>(`/anime/${id}`);
 export const getAnimeTrends = (id: number) => request<AnimeTrends>(`/anime/${id}/trends`);
 export const getAnimeNews = (id: number) => request<{ results: NewsItem[] }>(`/anime/${id}/news`);
+export const getLiveChart = (id: number, signal?: AbortSignal) => request<import("./types").LiveChartResult>(`/anime/${id}/livechart`, { signal });
+export const liveChartImageUrl = (id: number, visualId: string) => `${API}/anime/${id}/livechart/images/${encodeURIComponent(visualId)}`;
 
 // Noticias
 export const getNews = (lang: "es" | "en" | "all" = "all", q?: string, limit?: number) =>

@@ -10,6 +10,7 @@ import {
 import type { Anime, EpisodeThumb, SakugaClip, SceneVideo, TraceResult, VideoProvider } from "../types";
 import PageHeader from "../components/PageHeader";
 import AnimePicker from "../components/AnimePicker";
+import AnimeCover from "../components/AnimeCover";
 import { BlurFade } from "@/components/ui/blur-fade";
 import { cn } from "@/lib/utils";
 
@@ -33,7 +34,7 @@ const traceVideo = (url: string) => `${url}${url.includes("?") ? "&" : "?"}size=
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 const chip = (active: boolean) => cn(
   "h-9 shrink-0 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-medium transition active:scale-95",
-  active ? "border-violet bg-[#30234d] text-violet-soft" : "border-line-strong bg-panel text-[#9da6b8]"
+  active ? "border-violet bg-violet-deep text-violet-soft" : "border-line-strong bg-panel text-muted"
 );
 
 export default function Scenes() {
@@ -61,8 +62,8 @@ export default function Scenes() {
 
       <BlurFade delay={0.05}>
         {anime && !picking ? (
-          <div className="flex items-center gap-3 rounded-2xl border border-[#34304c] bg-[#19182a] p-2.5">
-            <img src={anime.coverImage?.large} alt="" className="h-16 w-12 shrink-0 rounded-lg object-cover" />
+          <div className="flex items-center gap-3 rounded-2xl border border-line-strong bg-panel-2 p-2.5">
+            <AnimeCover anime={anime} className="h-20 w-14 rounded-lg" />
             <div className="min-w-0 flex-1">
               <b className="block truncate text-[15px]">{titleOf(anime)}</b>
               <small className="mt-0.5 block truncate text-xs text-muted">{anime.genres?.slice(0, 3).join(" · ")}</small>
@@ -76,7 +77,7 @@ export default function Scenes() {
 
       <div className="grid grid-cols-4 gap-1 rounded-xl border border-line-strong bg-panel p-1">
         {TABS.map(([v, l, Icon]) => (
-          <button key={v} onClick={() => setTab(v)} className={cn("flex h-12 flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] font-medium transition sm:flex-row sm:gap-1.5 sm:text-sm", tab === v ? "bg-[#30234d] text-violet-soft" : "text-[#9da6b8]")}>
+          <button key={v} onClick={() => setTab(v)} className={cn("flex h-12 flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] font-medium transition sm:flex-row sm:gap-1.5 sm:text-sm", tab === v ? "bg-violet-deep text-violet-soft" : "text-muted")}>
             <Icon className="size-4" /> {l}
           </button>
         ))}
@@ -99,7 +100,7 @@ function Hint({ children }: { children: ReactNode }) {
   return <div className="rounded-2xl border border-dashed border-line-strong bg-panel/50 p-6 text-center text-sm leading-relaxed text-muted">{children}</div>;
 }
 const Spinner = () => <div className="grid place-items-center py-10"><RiLoader4Line className="size-7 animate-spin text-violet-soft" /></div>;
-const ErrorBox = ({ children }: { children: ReactNode }) => <div className="rounded-xl border border-[#743b49] bg-[#321c28] p-3 text-sm text-danger">{children}</div>;
+const ErrorBox = ({ children }: { children: ReactNode }) => <div className="rounded-xl border border-danger-line bg-danger-surface p-3 text-sm text-danger">{children}</div>;
 
 // Lleva una escena al generador como punto de partida del guion
 function useSceneToScript(anime: Pick<Anime, "id" | "title"> & Partial<Anime>) {
@@ -141,7 +142,7 @@ function SakugaTab({ anime }: { anime: Anime }) {
         <Hint>No hay clips de este tipo. Prueba con <b className="text-violet-soft">Todo</b>.</Hint>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 xl:grid-cols-3">
             {clips.map((c) => (
               <article key={c.id} className="overflow-hidden rounded-2xl border border-line bg-panel">
                 <div className="relative aspect-video bg-ink">
@@ -150,7 +151,7 @@ function SakugaTab({ anime }: { anime: Anime }) {
                   ) : (
                     <button onClick={() => setPlaying(c.id)} aria-label="Reproducir clip" className="group size-full">
                       <img src={c.preview} alt="" loading="lazy" className="size-full object-cover" />
-                      <span className="absolute inset-0 grid place-items-center bg-ink/30"><span className="grid size-11 place-items-center rounded-full bg-violet/90 text-white shadow-lg transition group-active:scale-90"><RiPlayFill className="size-6" /></span></span>
+                      <span className="absolute inset-0 grid place-items-center bg-ink/30"><span className="grid size-11 place-items-center rounded-full bg-violet/90 text-on-accent shadow-lg transition group-active:scale-90"><RiPlayFill className="size-6" /></span></span>
                       <span className="absolute bottom-1.5 right-1.5 rounded bg-ink/80 px-1.5 py-0.5 text-[10px] text-muted">{c.sizeMB} MB</span>
                     </button>
                   )}
@@ -165,7 +166,7 @@ function SakugaTab({ anime }: { anime: Anime }) {
             ))}
           </div>
           {hasMore && (
-            <button disabled={loading} onClick={() => load(type, page + 1)} className="mx-auto h-12 w-full rounded-xl border border-line-strong bg-panel-2 px-6 text-sm font-semibold text-[#c6cbd8] disabled:opacity-50 sm:w-auto">
+            <button disabled={loading} onClick={() => load(type, page + 1)} className="mx-auto h-12 w-full rounded-xl border border-line-strong bg-panel-2 px-6 text-sm font-semibold text-foreground disabled:opacity-50 sm:w-auto">
               {loading ? "Cargando…" : "Cargar más clips"}
             </button>
           )}
@@ -195,12 +196,12 @@ function EpisodesTab({ anime }: { anime: Anime }) {
       )}
       {data.episodes.length ? (
         <>
-          <p className="text-sm text-muted">Toca un episodio para encontrar el <b className="text-white">minuto exacto</b> de su escena y ver el clip.</p>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+          <p className="text-sm text-muted">Toca un episodio para encontrar el <b className="text-foreground">minuto exacto</b> de su escena y ver el clip.</p>
+          <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 xl:grid-cols-3">
             {data.episodes.map((ep) => (
               <button key={ep.url} onClick={() => setOpen(ep)} className="overflow-hidden rounded-2xl border border-line bg-panel text-left active:scale-[0.98]">
                 <img src={ep.thumbnail} alt="" loading="lazy" className="aspect-video w-full object-cover" />
-                <p className="line-clamp-2 p-2 text-xs leading-snug text-[#c6cbd8]">{ep.title}</p>
+                <p className="line-clamp-2 p-2 text-xs leading-snug text-foreground">{ep.title}</p>
               </button>
             ))}
           </div>
@@ -223,7 +224,7 @@ function TraceSheet({ anime, imageUrl, label, episodeUrl, onClose }: { anime: An
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center lg:items-center lg:p-6" role="dialog" aria-modal="true" aria-label={label}>
       <button aria-label="Cerrar" onClick={onClose} className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
-      <div className="pb-safe relative max-h-[90dvh] w-full overflow-y-auto rounded-t-3xl border border-line-strong bg-[#121626] p-5 lg:max-w-lg lg:rounded-3xl">
+      <div className="pb-safe relative max-h-[90dvh] w-full overflow-y-auto rounded-t-3xl border border-line-strong bg-panel p-5 lg:max-w-lg lg:rounded-3xl">
         <h3 className="pr-8 font-display text-lg font-semibold leading-snug">{label}</h3>
         <button onClick={onClose} className="absolute right-3 top-3 rounded-lg px-2 py-1 text-sm text-muted">Cerrar</button>
         {error ? <div className="mt-4"><ErrorBox>{error}</ErrorBox></div> : !res ? (
@@ -233,11 +234,11 @@ function TraceSheet({ anime, imageUrl, label, episodeUrl, onClose }: { anime: An
             <video src={traceVideo(res.video)} controls autoPlay muted loop playsInline className="aspect-video w-full rounded-xl bg-ink" />
             <div className="flex flex-wrap gap-2 text-sm">
               <span className="inline-flex items-center gap-1 rounded-lg bg-violet-deep px-2.5 py-1 text-violet-soft"><RiTimeLine /> Ep. {res.episode ?? "?"} · {mmss(res.from)}</span>
-              <span className={cn("rounded-lg px-2.5 py-1", res.similarity >= 0.9 ? "bg-[#18302a] text-[#8ce5bf]" : "bg-[#3a2a17] text-[#ffcf8a]")}>{(res.similarity * 100).toFixed(1)}% de coincidencia</span>
+              <span className={cn("rounded-lg px-2.5 py-1", res.similarity >= 0.9 ? "bg-success-surface text-success" : "bg-warning-surface text-warning")}>{(res.similarity * 100).toFixed(1)}% de coincidencia</span>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <button onClick={() => toScript(`Basa el guion en la escena del episodio ${res.episode ?? "?"} (minuto ${mmss(res.from)}) de ${titleOf(anime)}: "${label}".`)} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-violet text-sm font-semibold text-white active:scale-95"><RiMagicLine /> Crear guion</button>
-              <a href={episodeUrl} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-line-strong text-sm font-medium text-[#c6cbd8]">Ver episodio <RiExternalLinkLine /></a>
+              <button onClick={() => toScript(`Basa el guion en la escena del episodio ${res.episode ?? "?"} (minuto ${mmss(res.from)}) de ${titleOf(anime)}: "${label}".`)} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-violet text-sm font-semibold text-on-accent active:scale-95"><RiMagicLine /> Crear guion</button>
+              <a href={episodeUrl} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-line-strong text-sm font-medium text-foreground">Ver episodio <RiExternalLinkLine /></a>
             </div>
           </div>
         )}
@@ -291,9 +292,9 @@ function CharactersTab({ anime }: { anime: Anime }) {
                   // Dailymotion solo permite incrustar con un Player ID propio: sin él, abrimos el clip en su web/app
                   <a href={`https://www.dailymotion.com/video/${v.id}`} target="_blank" rel="noreferrer" className="relative block w-full" aria-label={`Ver ${v.title} en Dailymotion`}>
                     <img src={v.thumbnail ?? ""} alt="" loading="lazy" className="aspect-video w-full bg-ink object-cover" />
-                    <span className="absolute inset-0 grid place-items-center"><span className="grid size-12 place-items-center rounded-full bg-violet text-white shadow-lg"><RiPlayFill className="size-6" /></span></span>
-                    {v.duration != null && <span className="absolute bottom-2 right-2 rounded-md bg-black/75 px-1.5 py-0.5 text-[11px] font-semibold text-white">{mmss(v.duration)}</span>}
-                    <span className="absolute right-2 top-2 grid size-7 place-items-center rounded-md bg-black/70 text-white"><RiExternalLinkLine /></span>
+                    <span className="absolute inset-0 grid place-items-center"><span className="grid size-12 place-items-center rounded-full bg-violet text-on-accent shadow-lg"><RiPlayFill className="size-6" /></span></span>
+                    {v.duration != null && <span className="absolute bottom-2 right-2 rounded-md bg-black/75 px-1.5 py-0.5 text-[11px] font-semibold text-on-accent">{mmss(v.duration)}</span>}
+                    <span className="absolute right-2 top-2 grid size-7 place-items-center rounded-md bg-black/70 text-on-accent"><RiExternalLinkLine /></span>
                   </a>
                 ) : playing === v.id ? (
                   <iframe
@@ -305,8 +306,8 @@ function CharactersTab({ anime }: { anime: Anime }) {
                 ) : (
                   <button onClick={() => setPlaying(v.id)} className="relative block w-full" aria-label={`Reproducir ${v.title}`}>
                     <img src={v.thumbnail ?? ""} alt="" loading="lazy" className="aspect-video w-full bg-ink object-cover" />
-                    <span className="absolute inset-0 grid place-items-center"><span className="grid size-12 place-items-center rounded-full bg-violet text-white shadow-lg"><RiPlayFill className="size-6" /></span></span>
-                    {v.duration != null && <span className="absolute bottom-2 right-2 rounded-md bg-black/75 px-1.5 py-0.5 text-[11px] font-semibold text-white">{mmss(v.duration)}</span>}
+                    <span className="absolute inset-0 grid place-items-center"><span className="grid size-12 place-items-center rounded-full bg-violet text-on-accent shadow-lg"><RiPlayFill className="size-6" /></span></span>
+                    {v.duration != null && <span className="absolute bottom-2 right-2 rounded-md bg-black/75 px-1.5 py-0.5 text-[11px] font-semibold text-on-accent">{mmss(v.duration)}</span>}
                   </button>
                 )}
                 <div className="p-3">
@@ -374,7 +375,7 @@ function IdentifyTab({ anime }: { anime: Anime | null }) {
   return (
     <div className="grid gap-4">
       <div className="grid gap-3 rounded-2xl border border-line bg-panel p-4">
-        <p className="text-sm leading-relaxed text-muted">Sube una <b className="text-white">captura de una escena</b> y te diré de qué anime es, el episodio y el minuto exacto.</p>
+        <p className="text-sm leading-relaxed text-muted">Sube una <b className="text-foreground">captura de una escena</b> y te diré de qué anime es, el episodio y el minuto exacto.</p>
         <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ""; }} />
         <button onClick={() => fileRef.current?.click()} disabled={busy}
           onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); onFile(e.dataTransfer.files?.[0]); }}
@@ -383,13 +384,13 @@ function IdentifyTab({ anime }: { anime: Anime | null }) {
           <span className="font-semibold">{busy ? "Analizando…" : preview ? "Elegir otra captura" : "Elegir captura o foto"}</span>
         </button>
         <form onSubmit={(e) => { e.preventDefault(); if (url.trim()) { setPreview(url.trim()); run(() => traceByUrl(url.trim(), filterId)); } }} className="flex gap-2">
-          <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="…o pega el enlace de una imagen" className="h-11 min-w-0 flex-1 rounded-xl border border-line-strong bg-ink/60 px-3 text-white outline-none placeholder:text-subtle focus:border-violet" />
-          <button disabled={busy || !url.trim()} className="h-11 shrink-0 rounded-xl bg-violet px-4 text-sm font-semibold text-white disabled:opacity-50">Buscar</button>
+          <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="…o pega el enlace de una imagen" className="h-11 min-w-0 flex-1 rounded-xl border border-line-strong bg-ink/60 px-3 text-foreground outline-none placeholder:text-subtle focus:border-violet" />
+          <button disabled={busy || !url.trim()} className="h-11 shrink-0 rounded-xl bg-violet px-4 text-sm font-semibold text-on-accent disabled:opacity-50">Buscar</button>
         </form>
         {anime && (
-          <label className="flex items-center gap-2.5 text-sm text-[#c6cbd8]">
+          <label className="flex items-center gap-2.5 text-sm text-foreground">
             <input type="checkbox" checked={onlyThis} onChange={(e) => setOnlyThis(e.target.checked)} className="size-5 accent-violet" />
-            <span className="min-w-0 truncate">Solo en <b className="text-white">{titleOf(anime)}</b></span>
+            <span className="min-w-0 truncate">Solo en <b className="text-foreground">{titleOf(anime)}</b></span>
           </label>
         )}
         {quota && <p className="text-[11px] text-subtle">trace.moe gratis: te quedan {Math.max(0, quota.quota - quota.quotaUsed)} de {quota.quota} búsquedas este mes.</p>}
@@ -405,14 +406,14 @@ function IdentifyTab({ anime }: { anime: Anime | null }) {
             <b className="font-display text-[15px] leading-snug">{titleOf(r.anilist)}</b>
             <div className="flex flex-wrap gap-2 text-xs">
               <span className="inline-flex items-center gap-1 rounded-lg bg-violet-deep px-2 py-1 text-violet-soft"><RiTimeLine /> Ep. {r.episode ?? "?"} · {mmss(r.from)}</span>
-              <span className={cn("rounded-lg px-2 py-1", r.similarity >= 0.9 ? "bg-[#18302a] text-[#8ce5bf]" : "bg-[#3a2a17] text-[#ffcf8a]")}>
+              <span className={cn("rounded-lg px-2 py-1", r.similarity >= 0.9 ? "bg-success-surface text-success" : "bg-warning-surface text-warning")}>
                 {(r.similarity * 100).toFixed(1)}%{r.similarity < 0.9 ? " · dudoso" : ""}
               </span>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <button onClick={() => navigate("/generator", { state: { anime: { id: r.anilist.id, title: { english: r.anilist.title.english ?? undefined, romaji: r.anilist.title.romaji } }, extra: `Basa el guion en la escena del episodio ${r.episode ?? "?"} (minuto ${mmss(r.from)}).` } })}
-                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-violet text-sm font-semibold text-white active:scale-95"><RiMagicLine /> Crear guion</button>
-              <button onClick={() => navigate(`/catalog?anime=${r.anilist.id}`)} className="h-10 rounded-xl border border-line-strong text-sm font-medium text-[#c6cbd8]">Ver anime</button>
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-violet text-sm font-semibold text-on-accent active:scale-95"><RiMagicLine /> Crear guion</button>
+              <button onClick={() => navigate(`/catalog?anime=${r.anilist.id}`)} className="h-10 rounded-xl border border-line-strong text-sm font-medium text-foreground">Ver anime</button>
             </div>
           </div>
         </article>

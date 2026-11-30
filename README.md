@@ -25,6 +25,20 @@ Aplicación web (pensada primero para móvil e instalable como PWA) para explora
 
 Tras cambiar `backend/.env`, reinicia `npm run dev` (el modo watch no vuelve a leer el `.env`).
 
+## Interfaz y portadas
+Las vistas se adaptan a móvil, tablet y escritorio. Las cabeceras comparten Magic Card y Blur Fade de Magic UI y Spotlight de Aceternity; los accesos del inicio usan Bento Grid de Aceternity. Ambos registros están configurados en `frontend/components.json`. Los componentes se guardan como código local y respetan la preferencia de movimiento reducido.
+
+La lupa de las tarjetas y del selector de anime abre la portada sin seleccionar el anime. También puedes tocar la portada del anime elegido en la ficha, el generador o Escenas. El visor muestra la imagen completa de AniList (`extraLarge`, con respaldo en `large`), permite ampliar y desplazar, abrir el original, cerrar con Escape y volver al control de origen con el teclado. Una imagen ausente o que no carga muestra un estado de error con reintento.
+
+El selector de apariencia está en la barra de navegación, el acceso y **Ajustes → Apariencia**. Permite claro, oscuro o automático según el dispositivo; guarda la preferencia local, la sincroniza entre pestañas y aplica el tema antes de pintar la pantalla.
+
+## LiveChart como fuente complementaria
+En la ficha del catálogo, pulsa **Cargar LiveChart** para consultar datos y visuales promocionales. No necesita clave adicional. El backend busca candidatos en la página pública y consulta GraphQL con los campos actuales; solo asocia una ficha si coincide su enlace de AniList o MyAnimeList con el anime seleccionado. Las imágenes se obtienen de la galería pública, conservando su etiqueta y aviso de autoría. La ficha de AniList funciona aunque LiveChart falle o cambie su esquema.
+
+Los datos se guardan en caché hasta seis horas y se limita cada galería a 48 imágenes de la página consultada. Una galería temporalmente inaccesible conserva los metadatos y la portada; los fallos se vuelven a consultar después de un minuto. El botón de descarga usa un endpoint autenticado que solo acepta imágenes de la ficha verificada en `u.livechart.me`, sin URLs arbitrarias ni redirecciones, con un máximo de 4 MB por archivo para el despliegue serverless. El visor también permite abrir el archivo en su fuente.
+
+Esta integración no oficial parte de [livechart.me-api](https://github.com/Metro420yt/livechart.me-api) y puede requerir mantenimiento si LiveChart cambia su web o API. Pruebas del adaptador: `npm test -w backend`.
+
 ## Despliegue en Netlify
 El repositorio incluye `netlify.toml`: el frontend se publica como sitio estático y todo el backend Express corre como una Netlify Function (`netlify/functions/api.ts`) en `/api/*`, en el mismo dominio.
 

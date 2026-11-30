@@ -11,6 +11,7 @@ import { AnimatedShinyText } from "@/components/ui/animated-shiny-text";
 import { DotPattern } from "@/components/ui/dot-pattern";
 import { Spotlight } from "@/components/ui/spotlight-new";
 import { Marquee } from "@/components/ui/marquee";
+import { BentoGrid, BentoGridItem } from "@/components/ui/bento-grid";
 import { cn } from "@/lib/utils";
 
 const titleOf = (a: Anime) => a.title.english || a.title.romaji || "Anime";
@@ -26,7 +27,7 @@ export default function Dashboard() {
     <div className="grid grid-cols-1 gap-7 lg:gap-9">
       {/* Hero */}
       <BlurFade>
-        <section className="relative overflow-hidden rounded-3xl border border-[#34304d] bg-linear-to-br from-[#1c1930] via-[#17172b] to-[#111a29] px-5 pb-6 pt-7 sm:px-8 sm:py-10">
+        <section className="relative overflow-hidden rounded-3xl border border-line-strong bg-linear-to-br from-hero-start via-hero-mid to-hero-end px-5 pb-6 pt-7 sm:px-8 sm:py-10">
           <Spotlight width={420} height={900} smallWidth={180} translateY={-260} duration={9} />
           <DotPattern className="[mask-image:radial-gradient(300px_circle_at_85%_10%,white,transparent)] text-violet/30" />
           <div className="relative z-10 max-w-xl">
@@ -38,7 +39,7 @@ export default function Dashboard() {
             <h1 className="mt-4 font-display text-[32px] font-semibold leading-[1.1] tracking-tight sm:text-5xl">
               Del anime al <span className="text-gradient">viral</span>.<br />En segundos.
             </h1>
-            <p className="mt-3 max-w-md text-sm leading-relaxed text-[#a0a2b9] sm:text-base">
+            <p className="mt-3 max-w-md text-sm leading-relaxed text-muted sm:text-base">
               Elige un anime, aprovecha lo que está en tendencia y obtén un guion con hook, narración, hashtags y SEO para TikTok.
             </p>
             <Link to="/generator" className="mt-6 inline-block w-full sm:w-auto">
@@ -71,13 +72,13 @@ export default function Dashboard() {
       <section>
         <div className="mb-4 flex items-end justify-between gap-3">
           <div>
-            <div className="flex items-center gap-1.5 text-[11px] font-bold tracking-[0.2em] text-[#ffad8a]"><RiFireFill className="size-3.5" /> EN TENDENCIA AHORA</div>
+            <div className="flex items-center gap-1.5 text-[11px] font-bold tracking-[0.2em] text-warning"><RiFireFill className="size-3.5" /> EN TENDENCIA AHORA</div>
             <h2 className="mt-1 font-display text-xl font-semibold sm:text-2xl">Lo que se está viendo</h2>
           </div>
           <Link to="/catalog" className="flex shrink-0 items-center gap-1 text-sm font-medium text-violet-soft">Explorar <RiArrowRightUpLine /></Link>
         </div>
         {trending.length ? (
-          <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0 lg:grid-cols-6">
+          <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0 xl:grid-cols-6">
             {trending.map((a, i) => (
               <BlurFade key={a.id} delay={0.04 * i} inView className="w-[40vw] max-w-44 shrink-0 snap-start sm:w-auto sm:max-w-none">
                 <AnimeCard anime={a} rank={i + 1} />
@@ -98,7 +99,7 @@ export default function Dashboard() {
       <section>
         <div className="mb-4 flex items-end justify-between gap-3">
           <div>
-            <div className="flex items-center gap-1.5 text-[11px] font-bold tracking-[0.2em] text-[#9c87e8]"><RiNewspaperLine className="size-3.5" /> ÚLTIMAS NOTICIAS</div>
+            <div className="flex items-center gap-1.5 text-[11px] font-bold tracking-[0.2em] text-violet-soft"><RiNewspaperLine className="size-3.5" /> ÚLTIMAS NOTICIAS</div>
             <h2 className="mt-1 font-display text-xl font-semibold sm:text-2xl">Lo que está pasando</h2>
           </div>
           <Link to="/news" className="flex shrink-0 items-center gap-1 text-sm font-medium text-violet-soft">Ver todas <RiArrowRightUpLine /></Link>
@@ -106,7 +107,7 @@ export default function Dashboard() {
         {news === null ? (
           <div className="grid gap-3 lg:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="h-28 animate-pulse rounded-2xl bg-panel" />)}</div>
         ) : news.length ? (
-          <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
             {news.map((n, i) => <BlurFade key={n.id} delay={0.04 * i} inView><NewsCard item={n} /></BlurFade>)}
           </div>
         ) : (
@@ -115,24 +116,22 @@ export default function Dashboard() {
       </section>
 
       {/* Accesos rápidos */}
-      <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <BentoGrid className="w-full grid-cols-1 gap-3 md:auto-rows-auto md:grid-cols-3">
         {[
           { to: "/catalog", icon: RiCompass3Line, title: "Explorar anime", text: "Busca títulos y personajes en AniList.", tint: "bg-violet-deep text-violet-soft" },
-          { to: "/generator", icon: RiMagicLine, title: "Crear con IA", text: "Guion, hashtags y SEO en un paso.", tint: "bg-[#15303b] text-[#67d9e8]" },
-          { to: "/generator", icon: RiTiktokFill, title: "Formato 9:16", text: "Pensado para TikTok, Reels y Shorts.", tint: "bg-[#342b1c] text-amber" },
+          { to: "/generator", icon: RiMagicLine, title: "Crear con IA", text: "Guion, hashtags y SEO en un paso.", tint: "bg-info-surface text-cyan" },
+          { to: "/generator", icon: RiTiktokFill, title: "Formato 9:16", text: "Pensado para TikTok, Reels y Shorts.", tint: "bg-warning-surface text-amber" },
         ].map((c, i) => (
           <BlurFade key={c.title} delay={0.05 * i} inView>
-            <Link to={c.to} className="flex items-center gap-4 rounded-2xl border border-line bg-panel p-4 transition-colors active:bg-panel-2 hover:border-line-strong">
-              <span className={cn("grid size-11 shrink-0 place-items-center rounded-xl", c.tint)}><c.icon className="size-5" /></span>
-              <span className="min-w-0 flex-1">
-                <b className="block text-[15px]">{c.title}</b>
-                <small className="mt-0.5 block text-[13px] text-muted">{c.text}</small>
-              </span>
-              <RiArrowRightUpLine className="size-5 text-subtle" />
+            <Link to={c.to} className="block h-full rounded-xl focus-visible:outline-violet-soft">
+              <BentoGridItem className="h-full border-line bg-panel hover:border-violet/40"
+                icon={<span className={cn("grid size-11 place-items-center rounded-xl", c.tint)}><c.icon className="size-5" /></span>}
+                title={<span className="flex items-center justify-between gap-3 font-display">{c.title}<RiArrowRightUpLine className="size-5 shrink-0 text-violet-soft" /></span>}
+                description={<span className="text-sm leading-relaxed text-muted">{c.text}</span>} />
             </Link>
           </BlurFade>
         ))}
-      </section>
+      </BentoGrid>
     </div>
   );
 }

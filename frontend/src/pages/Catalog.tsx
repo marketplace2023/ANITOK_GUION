@@ -5,6 +5,8 @@ import { RiCloseLine, RiEqualizerLine, RiFilmLine, RiFireFill, RiNewspaperLine, 
 import { browseAnime, getAnime, getAnimeNews, getGenres } from "../api";
 import type { Anime, BrowseFilters, NewsItem } from "../types";
 import AnimeCard from "../components/AnimeCard";
+import AnimeCover from "../components/AnimeCover";
+import LiveChartPanel from "../components/LiveChartPanel";
 import NewsCard from "../components/NewsCard";
 import PageHeader from "../components/PageHeader";
 import { PlaceholdersAndVanishInput } from "@/components/ui/placeholders-and-vanish-input";
@@ -27,9 +29,9 @@ const YEARS = Array.from({ length: thisYear + 1 - 1980 + 1 }, (_, i) => thisYear
 
 const chip = (active: boolean) => cn(
   "h-9 shrink-0 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-medium transition active:scale-95",
-  active ? "border-violet bg-[#30234d] text-violet-soft" : "border-line-strong bg-panel text-[#9da6b8]"
+  active ? "border-violet bg-violet-deep text-violet-soft" : "border-line-strong bg-panel text-muted"
 );
-const selectCls = "h-11 w-full rounded-xl border border-line-strong bg-ink/60 pl-3 pr-9 text-sm text-white outline-none focus:border-violet";
+const selectCls = "h-11 w-full rounded-xl border border-line-strong bg-ink/60 pl-3 pr-9 text-sm text-foreground outline-none focus:border-violet";
 
 export default function Catalog() {
   const [params, setParams] = useSearchParams();
@@ -87,7 +89,7 @@ export default function Catalog() {
         <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           {SORTS.map(([v, l]) => (
             <button key={v} onClick={() => set({ sort: v })} className={cn(chip(filters.sort === v), "inline-flex items-center gap-1")}>
-              {v === "TRENDING_DESC" && <RiFireFill className="text-[#ffad8a]" />}{l}
+              {v === "TRENDING_DESC" && <RiFireFill className="text-warning" />}{l}
             </button>
           ))}
           <button onClick={() => setShowMore((s) => !s)} className={cn(chip(showMore || extraCount > 0), "inline-flex items-center gap-1.5")}>
@@ -128,14 +130,14 @@ export default function Catalog() {
         {(anyFilter || total > 0) && (
           <div className="flex items-center justify-between gap-3 text-sm text-muted">
             <span className="min-w-0 truncate">
-              {filters.q ? <>Resultados para <b className="text-white">“{filters.q}”</b></> : <>{total.toLocaleString("es")} animes</>}
+              {filters.q ? <>Resultados para <b className="text-foreground">“{filters.q}”</b></> : <>{total.toLocaleString("es")} animes</>}
             </span>
             {anyFilter && <button onClick={clearAll} className="inline-flex shrink-0 items-center gap-1 font-medium text-violet-soft"><RiCloseLine /> Limpiar filtros</button>}
           </div>
         )}
       </BlurFade>
 
-      {error && <div className="rounded-xl border border-[#743b49] bg-[#321c28] p-3 text-sm text-danger">{error}</div>}
+      {error && <div className="rounded-xl border border-danger-line bg-danger-surface p-3 text-sm text-danger">{error}</div>}
 
       {loading && !results.length ? (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
@@ -149,7 +151,7 @@ export default function Catalog() {
             ))}
           </div>
           {hasNext && (
-            <button disabled={loading} onClick={() => load(filters, page + 1)} className="mx-auto h-12 w-full rounded-xl border border-line-strong bg-panel-2 px-6 text-sm font-semibold text-[#c6cbd8] disabled:opacity-50 sm:w-auto">
+            <button disabled={loading} onClick={() => load(filters, page + 1)} className="mx-auto h-12 w-full rounded-xl border border-line-strong bg-panel-2 px-6 text-sm font-semibold text-foreground disabled:opacity-50 sm:w-auto">
               {loading ? "Cargando…" : "Cargar más"}
             </button>
           )}
@@ -180,7 +182,7 @@ function AnimeSheet({ anime, onClose }: { anime: Anime; onClose: () => void }) {
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector("dialog[open]")) onClose(); };
     window.addEventListener("keydown", onKey);
     return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
   }, [onClose]);
@@ -195,17 +197,17 @@ function AnimeSheet({ anime, onClose }: { anime: Anime; onClose: () => void }) {
         drag="y" dragListener={false} dragControls={dragControls}
         dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }}
         onDragEnd={(_, info) => { if (info.offset.y > 100 || info.velocity.y > 500) onClose(); }}
-        className="pb-safe relative max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-3xl border border-line-strong bg-[#121626] lg:max-w-2xl lg:rounded-3xl"
+        className="pb-safe relative max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-3xl border border-line-strong bg-panel lg:max-w-2xl lg:rounded-3xl"
       >
         {/* Asa para deslizar y cerrar (solo móvil); el resto de la hoja hace scroll normal */}
         <div onPointerDown={(e) => dragControls.start(e)} className="sticky top-0 z-10 flex h-7 touch-none justify-center pt-2.5 lg:hidden"><span className="h-1.5 w-12 rounded-full bg-white/30" /></div>
-        <button onClick={onClose} aria-label="Cerrar" className="absolute right-3 top-3 z-20 grid size-9 place-items-center rounded-full border border-white/15 bg-ink/80 text-white backdrop-blur">
+        <button onClick={onClose} aria-label="Cerrar" className="absolute right-3 top-3 z-20 grid size-9 place-items-center rounded-full border border-white/15 bg-ink/80 text-foreground backdrop-blur">
           <RiCloseLine className="size-5" />
         </button>
         {anime.bannerImage && <img src={anime.bannerImage} alt="" className="-mt-7 h-36 w-full object-cover opacity-60 lg:mt-0" />}
         <div className="px-5 pb-6">
           <div className="flex gap-4">
-            <img src={anime.coverImage?.large} alt={title} className={`${anime.bannerImage ? "-mt-12" : "mt-4"} relative h-36 w-26 shrink-0 rounded-xl border-2 border-[#25263c] object-cover shadow-xl`} />
+            <AnimeCover anime={anime} className={`${anime.bannerImage ? "-mt-12" : "mt-4"} relative h-32 w-22 border-2 border-line-strong shadow-xl sm:h-40 sm:w-28`} />
             <div className="min-w-0 pt-3">
               <h2 className="font-display text-xl font-semibold leading-tight">{title}</h2>
               <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
@@ -215,23 +217,23 @@ function AnimeSheet({ anime, onClose }: { anime: Anime; onClose: () => void }) {
             </div>
           </div>
           <div className="mt-4 flex flex-wrap gap-1.5">
-            {anime.genres?.map((g) => <span key={g} className="rounded-lg border border-[#4b3d68] bg-violet-deep px-2.5 py-1 text-xs text-[#c9b8ff]">{g}</span>)}
+            {anime.genres?.map((g) => <span key={g} className="rounded-lg border border-line-strong bg-violet-deep px-2.5 py-1 text-xs text-violet-soft">{g}</span>)}
           </div>
-          <p className="mt-4 text-sm leading-relaxed text-[#a3aabe]">{(anime.description || "Sin descripción disponible.").replace(/<[^>]*>/g, " ").slice(0, 700)}</p>
+          <p className="mt-4 text-sm leading-relaxed text-muted">{(anime.description || "Sin descripción disponible.").replace(/<[^>]*>/g, " ").slice(0, 700)}</p>
           {anime.characters?.edges?.length ? (
-            <p className="mt-3 text-xs text-muted"><b className="text-[#c6cbd8]">Personajes:</b> {anime.characters.edges.map((e) => e.node.name.full).join(", ")}</p>
+            <p className="mt-3 text-xs text-muted"><b className="text-foreground">Personajes:</b> {anime.characters.edges.map((e) => e.node.name.full).join(", ")}</p>
           ) : null}
           <Link to="/generator" state={{ anime }} className="mt-5 block">
             <ShimmerButton background="linear-gradient(100deg,#8b5cf6,#6247d6)" className="h-12 w-full gap-2 text-[15px] font-semibold">
               <RiSparkling2Fill className="size-5" /> Crear guion con este anime
             </ShimmerButton>
           </Link>
-          <Link to={`/scenes?anime=${anime.id}`} state={{ anime }} className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-line-strong text-[15px] font-semibold text-[#c6cbd8] active:bg-panel-2">
+          <Link to={`/scenes?anime=${anime.id}`} state={{ anime }} className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-line-strong text-[15px] font-semibold text-foreground active:bg-panel-2">
             <RiFilmLine className="size-5" /> Ver escenas y clips
           </Link>
 
           <section className="mt-6 border-t border-line pt-5">
-            <h3 className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] text-[#9c87e8]"><RiNewspaperLine className="size-4" /> NOTICIAS DE ESTE ANIME</h3>
+            <h3 className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] text-violet-soft"><RiNewspaperLine className="size-4" /> NOTICIAS DE ESTE ANIME</h3>
             {news === null ? (
               <div className="mt-3 grid gap-2">{[0, 1].map((i) => <div key={i} className="h-24 animate-pulse rounded-2xl bg-panel" />)}</div>
             ) : news.length ? (
@@ -244,6 +246,7 @@ function AnimeSheet({ anime, onClose }: { anime: Anime; onClose: () => void }) {
               <p className="mt-2 text-sm text-muted">No hay noticias recientes sobre este anime en las fuentes conectadas.</p>
             )}
           </section>
+          <LiveChartPanel anime={anime} key={anime.id} />
         </div>
       </motion.div>
     </div>
