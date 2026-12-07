@@ -10,6 +10,18 @@ export const PROVIDER_IDS = ["gemini", "nemotron", "sensenova", "gemma", "openro
 export type ProviderId = (typeof PROVIDER_IDS)[number];
 export type JsonResult = { data: unknown; provider: ProviderId; model: string };
 
+type GenerateOptions = {
+  budgetMs?: number;
+  temperature?: number;
+  validate?: (data: unknown) => boolean;
+};
+
+export class AiProvidersError extends Error {
+  constructor(readonly timedOut: boolean, cause: unknown) {
+    super("No AI provider returned a usable response.", { cause });
+  }
+}
+
 const list = (s: string) => s.split(",").map((m) => m.trim()).filter(Boolean);
 
 const PROVIDERS: Record<ProviderId, { label: string; key: () => string | undefined; models: () => string[] }> = {
@@ -52,17 +64,17 @@ export function providerInfo() {
   };
 }
 
-async function callGemini(model: string, prompt: string, timeoutMs: number): Promise<string> {
+async function callGemini(model: string, prompt: string, timeoutMs: number, temperature?: number): Promise<string> {
   const ai = new GoogleGenAI({ apiKey: config.GEMINI_API_KEY! });
   const response = await ai.models.generateContent({
     model,
     contents: prompt,
-    config: { responseMimeType: "application/json", temperature: 0.85, abortSignal: AbortSignal.timeout(timeoutMs) },
+    config: { responseMimeType: "application/json", temperature: temperature ?? 0.85, abortSignal: AbortSignal.timeout(timeoutMs) },
   });
   return response.text?.trim() ?? "";
 }
 
-async function callChatCompletion(provider: Exclude<ProviderId, "gemini">, model: string, prompt: string, timeoutMs: number): Promise<string> {
+async function callChatCompletion(provider: Exclude<ProviderId, "gemini">, model: string, prompt: string, timeoutMs: number, temperature?: number): Promise<string> {
   const isNvidia = provider === "nemotron" || provider === "gemma";
   const isGemma = provider === "gemma";
   const url = {
@@ -84,7 +96,7 @@ async function callChatCompletion(provider: Exclude<ProviderId, "gemini">, model
       model,
       messages: [{ role: "user", content: prompt }],
       response_format: { type: "json_object" },
-      temperature: isGemma ? 0.5 : 0.85,
+      temperature: temperature ?? (isGemma ? 0.5 : 0.85),
       ...(isNvidia ? { stream: false, max_tokens: 4096, top_p: isGemma ? 1 : 0.95 } : {}),
       ...(provider === "sensenova" || provider === "lulabs" ? { stream: false, max_tokens: 4096 } : {}),
       ...(provider === "nemotron" ? { chat_template_kwargs: { enable_thinking: false } } : {}),
@@ -104,18 +116,25 @@ function parseJson(raw: string): unknown {
 
 // Saturación, límite de uso o sin respuesta: merece pausar el servicio un rato
 const isOverload = (msg: string) => /\b(429|503|502|504)\b|UNAVAILABLE|RESOURCE_EXHAUSTED|high demand|overloaded|rate.?limit|quota|aborted|timeout|timed out/i.test(msg);
+const isTimeout = (msg: string) => /aborted|timeout|timed out/i.test(msg);
 
-export async function generateJson(prompt: string, requestedOrder?: readonly string[]): Promise<JsonResult> {
+export async function generateJson(prompt: string, requestedOrder?: readonly string[], options: GenerateOptions = {}): Promise<JsonResult> {
   const configured = resolveOrder(requestedOrder).filter((id) => PROVIDERS[id].key());
   if (!configured.length) throw new Error("No hay ningún proveedor de IA configurado.");
   // Los servicios en pausa pasan al final (se prueban solo si los demás fallan y queda tiempo)
   const chain = [...configured.filter((id) => !isPaused(id)), ...configured.filter(isPaused)];
   // Presupuesto total: Netlify corta las funciones a los 60 s, así que nunca lo superamos.
-  const deadline = Date.now() + config.AI_TOTAL_TIMEOUT_MS;
+  const budgetMs = Math.min(options.budgetMs ?? config.AI_TOTAL_TIMEOUT_MS, config.AI_TOTAL_TIMEOUT_MS);
+  const deadline = Date.now() + budgetMs;
+  // Give backups time to answer when an early service takes its whole window.
+  const sharedWindow = Math.max(8000, Math.floor(budgetMs / Math.min(chain.length, 3)));
   let lastError: unknown = new Error("Tiempo agotado antes de probar ningún modelo.");
+  let timedOut = false;
 
-  for (const provider of chain) {
-    const serviceDeadline = Math.min(deadline, Date.now() + config.AI_PROVIDER_TIMEOUT_MS);
+  for (const [index, provider] of chain.entries()) {
+    const hasBackup = index < chain.length - 1;
+    const providerWindow = hasBackup ? Math.min(config.AI_PROVIDER_TIMEOUT_MS, sharedWindow) : config.AI_PROVIDER_TIMEOUT_MS;
+    const serviceDeadline = Math.min(deadline, Date.now() + providerWindow);
     let overloaded = false;
     for (const model of PROVIDERS[provider].models()) {
       const remaining = serviceDeadline - Date.now();
@@ -123,14 +142,17 @@ export async function generateJson(prompt: string, requestedOrder?: readonly str
       const timeoutMs = Math.min(config.GEMINI_TIMEOUT_MS, remaining - 500);
       const started = Date.now();
       try {
-        const raw = provider === "gemini" ? await callGemini(model, prompt, timeoutMs) : await callChatCompletion(provider, model, prompt, timeoutMs);
+        const raw = provider === "gemini" ? await callGemini(model, prompt, timeoutMs, options.temperature)
+          : await callChatCompletion(provider, model, prompt, timeoutMs, options.temperature);
         if (!raw) throw new Error("respuesta vacía");
         const data = parseJson(raw);
+        if (options.validate && !options.validate(data)) throw new Error("respuesta con formato inesperado");
         health[provider] = { lastOk: Date.now(), lastMs: Date.now() - started };
         return { data, provider, model };
       } catch (error) {
         lastError = error;
         const msg = error instanceof Error ? error.message : String(error);
+        if (isTimeout(msg)) timedOut = true;
         if (isOverload(msg)) overloaded = true;
         health[provider] = { ...health[provider], lastError: `${model}: ${msg.slice(0, 160)}` };
         console.warn(`[${provider}] ${model} falló:`, msg);
@@ -139,5 +161,5 @@ export async function generateJson(prompt: string, requestedOrder?: readonly str
     if (overloaded) health[provider] = { ...health[provider], pausedUntil: Date.now() + config.AI_COOLDOWN_MS };
     if (deadline - Date.now() < 4000) break;
   }
-  throw lastError;
+  throw new AiProvidersError(timedOut || deadline - Date.now() < 4000, lastError);
 }

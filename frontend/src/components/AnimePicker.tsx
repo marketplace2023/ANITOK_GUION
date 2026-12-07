@@ -7,22 +7,35 @@ import { CoverPreviewButton } from "./AnimeCover";
 const titleOf = (a: Anime) => a.title.english || a.title.romaji || "Anime";
 
 // Elegir anime sin salir del generador: tendencias con un toque o búsqueda mientras escribes.
-export default function AnimePicker({ onPick, onCancel, autoFocus = true }: { onPick: (a: Anime) => void; onCancel?: () => void; autoFocus?: boolean }) {
+export default function AnimePicker({ onPick, onCancel, autoFocus = true, compact = false }: {
+  onPick: (a: Anime) => void; onCancel?: () => void; autoFocus?: boolean; compact?: boolean;
+}) {
   const [q, setQ] = useState("");
   const [trending, setTrending] = useState<Anime[]>([]);
   const [results, setResults] = useState<Anime[]>([]);
   const [searching, setSearching] = useState(false);
   const [picking, setPicking] = useState<number | null>(null);
+  const [showTrending, setShowTrending] = useState(!compact);
+  const [trendingFailed, setTrendingFailed] = useState(false);
+  const [trendingLoaded, setTrendingLoaded] = useState(false);
   const reqId = useRef(0);
 
-  useEffect(() => { getTrendingAnime().then((d) => setTrending(d.results)).catch(() => {}); }, []);
+  useEffect(() => {
+    if (!showTrending || trendingLoaded) return;
+    let active = true;
+    getTrendingAnime().then((d) => { if (active) setTrending(d.results); })
+      .catch(() => { if (active) setTrendingFailed(true); })
+      .finally(() => { if (active) setTrendingLoaded(true); });
+    return () => { active = false; };
+  }, [showTrending, trendingLoaded]);
 
   // Búsqueda con espera de 350 ms; descarta respuestas viejas si el usuario sigue escribiendo
   useEffect(() => {
     const term = q.trim();
+    const id = ++reqId.current;
     if (term.length < 2) { setResults([]); setSearching(false); return; }
     setSearching(true);
-    const id = ++reqId.current;
+    setResults([]);
     const t = setTimeout(() => {
       searchAnime(term).then((d) => { if (id === reqId.current) setResults(d.results.slice(0, 8)); })
         .catch(() => {}).finally(() => { if (id === reqId.current) setSearching(false); });
@@ -37,12 +50,12 @@ export default function AnimePicker({ onPick, onCancel, autoFocus = true }: { on
   }
 
   return (
-    <div className="rounded-2xl border border-line-strong bg-panel-2 p-3">
+    <div className={compact ? "min-w-0" : "rounded-2xl border border-line-strong bg-panel-2 p-3"}>
       <div className="relative">
         <RiSearchLine className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-subtle" />
-        <input autoFocus={autoFocus} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Escribe para buscar…" className="h-12 w-full rounded-xl border border-line-strong bg-ink/70 pl-11 pr-11 text-foreground outline-none placeholder:text-subtle focus:border-violet" />
+        <input autoFocus={autoFocus} aria-label="Buscar anime" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Busca un anime por título" className="h-12 w-full rounded-xl border border-line-strong bg-ink/70 pl-11 pr-11 text-foreground outline-none placeholder:text-muted focus:border-violet" />
         {searching ? <RiLoader4Line className="absolute right-3.5 top-1/2 size-5 -translate-y-1/2 animate-spin text-violet-soft" />
-          : q && <button onClick={() => setQ("")} aria-label="Borrar" className="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-lg text-muted"><RiCloseLine className="size-5" /></button>}
+          : q && <button type="button" onClick={() => setQ("")} aria-label="Borrar" className="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-lg text-muted"><RiCloseLine className="size-5" /></button>}
       </div>
 
       {q.trim().length >= 2 ? (
@@ -62,6 +75,10 @@ export default function AnimePicker({ onPick, onCancel, autoFocus = true }: { on
           ))}
           {!searching && !results.length && <li className="p-3 text-center text-sm text-muted">Sin resultados para “{q}”.</li>}
         </ul>
+      ) : compact && !showTrending ? (
+        <button type="button" onClick={() => setShowTrending(true)} className="mt-1 inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-medium text-violet-soft hover:underline">
+          <RiFireFill aria-hidden="true" /> Ver anime en tendencia
+        </button>
       ) : (
         <>
           <p className="mt-3 flex items-center gap-1.5 text-[11px] font-bold tracking-[0.14em] text-warning"><RiFireFill /> EN TENDENCIA · TOCA PARA ELEGIR</p>
@@ -75,11 +92,12 @@ export default function AnimePicker({ onPick, onCancel, autoFocus = true }: { on
               </button>
               <CoverPreviewButton anime={a} className="absolute right-1 top-1" />
               </div>
-            )) : Array.from({ length: 4 }).map((_, i) => <div key={i} className="aspect-3/4 w-22 shrink-0 animate-pulse rounded-xl bg-panel-2" />)}
+            )) : trendingLoaded ? <p className="py-2 text-sm text-muted">{trendingFailed ? "No pudimos cargar las tendencias. Prueba a buscar por título." : "No hay tendencias disponibles."}</p>
+              : Array.from({ length: 4 }).map((_, i) => <div key={i} className="aspect-3/4 w-22 shrink-0 animate-pulse rounded-xl bg-panel-2" />)}
           </div>
         </>
       )}
-      {onCancel && <button onClick={onCancel} className="mt-2 w-full rounded-lg py-2 text-sm font-medium text-muted active:bg-panel-2">Cancelar</button>}
+      {onCancel && <button type="button" onClick={onCancel} className="mt-2 w-full rounded-lg py-2 text-sm font-medium text-muted active:bg-panel-2">Cancelar</button>}
     </div>
   );
 }

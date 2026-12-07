@@ -1,15 +1,18 @@
 import { Router } from "express";
 import { z } from "zod";
-import { generateJson, PROVIDER_IDS, providerStatus } from "../ai.js";
+import { AiProvidersError, generateJson, PROVIDER_IDS, providerStatus, resolveOrder } from "../ai.js";
 import { getAnimeTrends, trendsToPrompt } from "../trends.js";
 import { getAnimeTitles } from "../anilist.js";
 import { filterByTitles, getNews } from "../news.js";
+import { config } from "../config.js";
+import { adjustSpanishLength, cleanNarration, narrationRevision, selectNarration } from "../narrationLength.js";
 
 const router = Router();
 
 // Descripciones que recibe el modelo para cada opción del formulario.
 // TIPO DE CONTENIDO = QUÉ se cuenta (tema y estructura). No dice nada del tono.
 const CONTENT_TYPES = {
+  brief: "deduce el formato, el tono y el ángulo del encargo del usuario. Si deja alguna decisión abierta, elige una opción concreta que encaje con la obra",
   general: "presentación del anime: el ángulo más atractivo para alguien que no lo conoce",
   story: "resumen de la historia y la premisa",
   recommendation: "recomendación: explica a quién le puede gustar el anime y por qué engancha. Si encaja, compáralo con otro anime",
@@ -131,8 +134,6 @@ const NARRATIVE_STYLES = {
   dialogue: "diálogo entre dos voces; márcalas en la narración como \"Voz A:\" y \"Voz B:\".",
 } as const;
 
-const LENGTHS: readonly number[] = [300, 450, 600, 675, 900, 1200, 1500];
-
 const keys = <T extends object>(o: T) => Object.keys(o) as [keyof T & string, ...(keyof T & string)[]];
 const inputSchema = z.object({
   anime: z.object({
@@ -143,7 +144,7 @@ const inputSchema = z.object({
     characters: z.array(z.string().max(80)).max(12).default([]),
   }),
   contentType: z.enum(keys(CONTENT_TYPES)),
-  targetChars: z.number().refine((n) => LENGTHS.includes(n), "Longitud no válida"),
+  targetChars: z.number().int().min(100).max(3000),
   tone: z.enum(keys(TONES)).default("energetic"),
   creatorProfile: z.object({
     id: z.enum(keys(CREATOR_VOICES)),
@@ -164,7 +165,7 @@ const inputSchema = z.object({
   providerOrder: z.array(z.enum(PROVIDER_IDS)).max(PROVIDER_IDS.length).optional(),
   spoilerLevel: z.enum(["none", "light", "full"]),
   language: z.enum(["es", "en"]).default("es"),
-  extraInstructions: z.string().max(500).optional().default(""),
+  extraInstructions: z.string().trim().max(1200).optional().default(""),
   sceneContext: z.string().trim().max(500).default(""),
   // Noticia elegida en la pestaña Noticias para usarla como tema del guion
   newsContext: z.object({
@@ -173,6 +174,8 @@ const inputSchema = z.object({
     source: z.string().max(80).optional().default(""),
     date: z.string().max(40).optional().default(""),
   }).optional(),
+}).refine((input) => input.contentType !== "brief" || input.extraInstructions.length > 0, {
+  path: ["extraInstructions"], message: "Escribe qué quieres contar.",
 });
 
 const hookExplorationSchema = z.object({
@@ -181,6 +184,13 @@ const hookExplorationSchema = z.object({
     text: z.string().trim().min(1).max(480),
     approach: z.string().trim().min(1).max(240),
   }),
+});
+
+const generatedScriptSchema = z.object({
+  narration: z.string().trim().min(1),
+  hook: z.string().optional(),
+  cta: z.string().optional(),
+  scenes: z.array(z.object({})).optional(),
 });
 
 const within = <T>(p: Promise<T>, ms: number) =>
@@ -194,7 +204,9 @@ router.post("/generate", async (req, res) => {
 
   try {
     const d = parsed.data;
-    const wantsNews = d.contentType === "news" || d.contentType === "episode_reaction";
+    const isBrief = d.contentType === "brief";
+    const wantsNews = d.contentType === "news" || d.contentType === "episode_reaction"
+      || (isBrief && /\b(noticias?|novedades|actualidad|anuncios?)\b/iu.test(d.extraInstructions));
     // Tendencias y noticias en paralelo, con tope de 6 s: el resto del presupuesto (60 s en Netlify) es para la IA.
     const [trends, relatedNews] = await Promise.all([
       within(getAnimeTrends(d.anime.id), 6000),
@@ -208,8 +220,11 @@ router.post("/generate", async (req, res) => {
     const sceneCount = Math.max(2, Math.round(d.targetChars / 200));
     const isEs = d.language === "es";
     const profile = d.creatorProfile;
+    const countSpokenText = !isBrief && Boolean(profile);
     const exploreHooks = profile?.id === "libre" && profile.exploreHooks;
-    const voiceBlock = profile
+    const voiceBlock = isBrief
+      ? "Usa la voz, el tono y la estructura que pida el usuario. Si no indica una voz, escribe en un registro oral y natural."
+      : profile
       ? `VOZ EDITORIAL DE LA CUENTA (aplícalo al gancho, la narración, el texto hablado del plan visual y el cierre):
 ${CREATOR_VOICES[profile.id]}
 El perfil define el punto de vista y la forma de hablar. El tipo de contenido elegido define la estructura.
@@ -237,6 +252,7 @@ Devuelve EXCLUSIVAMENTE JSON válido con estas claves:
 title, hook, narration, scenes (array de ${sceneCount} objetos {time, visual, voiceover, onScreenText}), cta, caption, hashtags (array), seoKeywords (array), postingTip (string)${exploreHooks ? ", hookApproach (string), alternateHook (objeto {text, approach})" : ""}.
 Idioma: ${isEs ? `español. Variante: ${DIALECTS[d.dialect]}` : "English"}.
 Anime: ${d.anime.title}. Géneros: ${d.anime.genres.join(", ")}.
+${isBrief ? `ENCARGO DEL USUARIO: ${d.extraInstructions}\nAdapta el guion a este encargo respetando el anime seleccionado, la longitud y el permiso de spoilers.\n` : ""}
 Descripción de referencia: ${d.anime.description.slice(0, 3500)}
 Personajes conocidos: ${d.anime.characters.join(", ")}.
 ${d.sceneContext ? `ESCENA DE REFERENCIA PARA ESTE VIDEO: ${d.sceneContext}\n` : ""}
@@ -244,12 +260,15 @@ QUÉ CONTAR (tipo de contenido): ${CONTENT_TYPES[d.contentType]}.${d.contentType
 ${voiceBlock}
 ${exploreHooks ? `EXPLORACIÓN: escribe dos ganchos breves que conduzcan a la misma narración y se distingan por su tratamiento (por ejemplo, reflexión y humor, o suspenso y análisis). Pon el principal en hook y un segundo en alternateHook.text. En hookApproach y alternateHook.approach describe el enfoque de voz de cada uno en una frase breve reutilizable en otros videos, sin referirte al anime ni a la escena.\n` : ""}
 
-LONGITUD: ${profile ? 'El texto de "hook", "narration" y "cta" sumado' : 'El campo "narration"'} debe tener aproximadamente ${d.targetChars} caracteres contando espacios (unas ${words} palabras, ~${seconds} segundos de locución). Ni mucho más corto ni más largo.${profile ? ' El gancho, el cuerpo y el cierre son piezas consecutivas: no repitas el gancho ni el cierre en "narration" y adapta el plan visual a la duración total. La primera locución del plan visual empieza con el texto exacto de "hook".' : ""}
+LONGITUD: ${isBrief
+  ? `El campo "narration" por sí solo debe tener exactamente ${d.targetChars} caracteres contando espacios y signos. El gancho y el cierre van en sus propios campos y quedan fuera de esta longitud. Desarrolla el encargo con detalles y una reflexión concreta, sin relleno.`
+  : `${countSpokenText ? 'El texto de "hook", "narration" y "cta" sumado' : 'El campo "narration"'} debe tener aproximadamente ${d.targetChars} caracteres contando espacios (unas ${words} palabras, ~${seconds} segundos de locución). Ni mucho más corto ni más largo.`}
+${isBrief || countSpokenText ? 'El gancho, el cuerpo y el cierre son piezas consecutivas: no repitas el gancho ni el cierre en "narration". La primera locución del plan visual empieza con el texto exacto de "hook".' : ""}
 Spoilers: ${d.spoilerLevel}. ${d.spoilerLevel === "none" ? "No reveles giros, muertes ni acontecimientos argumentales importantes." : ""}
 
 DATOS DE TENDENCIA REALES (AniList, actualizados):
 ${trends ? trendsToPrompt(trends) : "No disponibles."}
-Usa estos datos para elegir el ángulo más viral: si está en alza o en emisión, apóyate en la actualidad; si está en baja, véndelo como joya o clásico. No recites cifras de AniList en la narración salvo que aporten.
+${isBrief ? "Usa estos datos únicamente para apoyar el encargo. Si el usuario ya indicó un ángulo, respétalo." : "Usa estos datos para elegir el ángulo más viral: si está en alza o en emisión, apóyate en la actualidad; si está en baja, véndelo como joya o clásico."} No recites cifras de AniList en la narración salvo que aporten.
 ${newsBlock ? `\n${newsBlock}\n` : ""}
 SEO:
 - seoKeywords: 5 a 8 frases cortas que la gente escribiría en el buscador de TikTok para encontrar este vídeo (ej. "${d.anime.title} explicado"). Úsalas de forma natural en caption y en onScreenText.
@@ -258,10 +277,90 @@ SEO:
 - postingTip: un consejo breve de cuándo y cómo publicarlo según los datos de tendencia (ej. antes del próximo episodio).
 
 No inventes datos específicos, episodios, citas ni declaraciones. Si la información no está en el contexto, formula la idea como opinión o pregunta, no como hecho. No reproduzcas diálogos protegidos. Crea un gancho potente en los primeros 2 segundos, narración oral natural, ritmo ágil, indicaciones visuales genéricas sin pedir clips protegidos y CTA final.
-Instrucciones adicionales: ${d.extraInstructions || "Ninguna"}`;
+${isBrief ? "" : `Instrucciones adicionales: ${d.extraInstructions || "Ninguna"}`}`;
 
-    const { data, provider, model } = await generateJson(prompt, d.providerOrder);
-    const script = data as { narration?: string; hook?: string; hookApproach?: unknown; alternateHook?: unknown };
+    // Reserve part of the existing budget for checking and editing the narration.
+    const deadline = Date.now() + config.AI_TOTAL_TIMEOUT_MS;
+    const initialBudget = isBrief ? Math.floor(config.AI_TOTAL_TIMEOUT_MS * 0.7) : config.AI_TOTAL_TIMEOUT_MS;
+    const { data, provider, model } = await generateJson(prompt, d.providerOrder, {
+      budgetMs: initialBudget,
+      validate: (result) => generatedScriptSchema.safeParse(result).success,
+    });
+    const script = data as {
+      narration: string; hook?: string; cta?: string; hookApproach?: unknown; alternateHook?: unknown;
+      scenes?: { voiceover?: string }[];
+    };
+    if (isBrief) {
+      const narration = cleanNarration(script.narration);
+      script.narration = narration;
+      if (narration.length !== d.targetChars) {
+        let sections: string[] | undefined;
+        let closest = narration;
+        const repairOrder = [provider, ...resolveOrder(d.providerOrder).filter((id) => id !== provider)];
+        for (let attempt = 0; attempt < 3 && deadline - Date.now() >= 4000; attempt++) {
+          const revision = narrationRevision(closest, d.targetChars, d.language);
+          const remaining = deadline - Date.now();
+          const budget = attempt < 2 && remaining > 16_000 ? remaining - 7_000 : remaining;
+          const adjustment = revision.target - revision.text.length;
+          const sentenceList = revision.sentences.map((sentence, index) => `${index + 1}. ${sentence}`).join("\n");
+          const repairPrompt = `Edita un fragmento del cuerpo de un guion de anime.
+Anime: ${d.anime.title}.
+Encargo: ${d.extraInstructions}
+Gancho: ${script.hook ?? ""}
+Cierre: ${script.cta ?? ""}
+${revision.prefix.length ? `Inicio del cuerpo, ya aprobado. No lo repitas: ${revision.prefix.join(" ")}\n` : ""}Pasajes a editar:\n${sentenceList}
+${adjustment > 0 ? "Ofrece suficiente desarrollo en las opciones largas para ampliar el texto." : "Ofrece formulaciones concisas para que el editor pueda acortar el texto."}
+${d.spoilerLevel === "none" ? "Evita spoilers, giros y muertes, incluso en las variantes." : "Se permiten spoilers pertinentes al encargo."}
+Conserva las ideas y la voz. Desarrolla una reflexión concreta cuando haga falta más texto. No inventes datos ni escenas.
+Sin saltos de línea, sin etiquetas, sin gancho y sin CTA.
+Para cada pasaje numerado, entrega cuatro reescrituras de ese mismo pasaje: dos más cortas y dos más largas. Procura que una corta y una larga difieran en unas pocas palabras y las otras dos en una cláusula entera. Publicaremos solo una variante por pasaje. Mantén el orden y las referencias entre ideas. Devuelve solo un objeto JSON que use cada número como clave y su lista de cuatro variantes como valor. Ejemplo: {"1":["variante A","variante B","variante C","variante D"],"2":["otra A","otra B","otra C","otra D"]}.
+${d.language === "en" ? "Escribe en inglés." : "Escribe en español."}`;
+          try {
+            const repair = await generateJson(repairPrompt, repairOrder, {
+              budgetMs: budget,
+              temperature: 0.35,
+              validate: (result) => Boolean(result && typeof result === "object" && revision.sentences.some((_, index) => {
+                const options = (result as Record<string, unknown>)[String(index + 1)];
+                return Array.isArray(options) && options.some((option) => typeof option === "string" && option.trim());
+              })),
+            });
+            const variants = repair.data && typeof repair.data === "object" ? repair.data as Record<string, unknown> : {};
+            const alternatives = revision.sentences.map((sentence, index) => {
+              const options = variants[String(index + 1)];
+              const rewrites = Array.isArray(options) ? options.slice(0, 4).filter((text): text is string =>
+                typeof text === "string" && !!text.trim() && text.length <= 3000) : [];
+              return [sentence, ...rewrites];
+            });
+            const choice = selectNarration(alternatives, revision.target);
+            if (choice) {
+              const revised = [...revision.prefix, ...choice.parts];
+              sections = choice.length === revision.target ? revised
+                : d.language === "es" ? adjustSpanishLength(revised, d.targetChars) : undefined;
+              if (sections) break;
+              const candidate = revised.join(" ");
+              if (Math.abs(candidate.length - d.targetChars) < Math.abs(closest.length - d.targetChars)) closest = candidate;
+            }
+          } catch { /* Retry within the same time budget. */ }
+        }
+        if (!sections || sections.join(" ").length !== d.targetChars) {
+          return res.status(502).json({ error: `La narración quedó en ${closest.length} caracteres y no se pudo ajustar a ${d.targetChars}. Intenta generar de nuevo.` });
+        }
+
+        script.narration = sections.join(" ");
+        const scenes = script.scenes;
+        if (Array.isArray(scenes) && scenes.length) {
+          const last = scenes.length - 1;
+          scenes.forEach((scene, index) => {
+            const start = Math.round(index * sections.length / scenes.length);
+            const end = Math.round((index + 1) * sections.length / scenes.length);
+            const lines = sections.slice(start, end);
+            if (index === 0 && script.hook) lines.unshift(script.hook);
+            if (index === last && script.cta) lines.push(script.cta);
+            scene.voiceover = lines.join(" ");
+          });
+        }
+      }
+    }
     if (exploreHooks) {
       const alternatives = hookExplorationSchema.safeParse(script);
       if (alternatives.success && alternatives.data.alternateHook.text !== script.hook?.trim()
@@ -272,9 +371,17 @@ Instrucciones adicionales: ${d.extraInstructions || "Ninguna"}`;
         delete script.alternateHook;
       }
     }
-    const stats = { narrationChars: script.narration?.length ?? 0, targetChars: d.targetChars };
+    const stats = { narrationChars: script.narration.length, targetChars: d.targetChars };
     res.json({ script, provider, model, stats, trends, newsUsed: d.newsContext ? 1 : relatedNews?.length ?? 0 });
   } catch (error) {
+    if (error instanceof AiProvidersError) {
+      return res.status(error.timedOut ? 504 : 502).json({
+        code: error.timedOut ? "AI_TIMEOUT" : "AI_UNAVAILABLE",
+        error: error.timedOut
+          ? "Los proveedores de IA tardaron demasiado en responder. Inténtalo de nuevo."
+          : "Los proveedores de IA no devolvieron un guion válido. Inténtalo de nuevo.",
+      });
+    }
     console.error("AI generation failed:", error);
     res.status(502).json({ error: "No se pudo generar el guion. Inténtalo de nuevo." });
   }
