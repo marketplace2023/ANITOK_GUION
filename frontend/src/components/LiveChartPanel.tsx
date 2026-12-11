@@ -22,9 +22,9 @@ export default function LiveChartPanel({ anime }: { anime: Anime }) {
   }
   return <section className="mt-6 border-t border-line pt-5" aria-labelledby={`livechart-${anime.id}`}>
     <div className="flex flex-wrap items-start justify-between gap-3">
-      <div><h3 id={`livechart-${anime.id}`} className="flex items-center gap-2 font-display font-semibold"><RiImageLine className="text-violet-soft" /> Visuales y datos de LiveChart</h3>
+      <div><h3 id={`livechart-${anime.id}`} className="flex items-center gap-2 font-display font-semibold"><RiImageLine className="text-accent-soft" /> Visuales y datos de LiveChart</h3>
         <p className="mt-1 text-sm text-muted">Portadas, imágenes promocionales e información adicional.</p></div>
-      <button type="button" disabled={busy} onClick={load} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line-strong px-3 text-sm font-semibold text-violet-soft disabled:opacity-50"><RiRefreshLine className={busy ? "animate-spin" : ""} />{busy ? "Consultando…" : data ? "Actualizar" : "Cargar LiveChart"}</button>
+      <button type="button" disabled={busy} onClick={load} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line-strong px-3 text-sm font-semibold text-accent-soft disabled:opacity-50"><RiRefreshLine className={busy ? "animate-spin" : ""} />{busy ? "Consultando…" : data ? "Actualizar" : "Cargar LiveChart"}</button>
     </div>
     {busy && <p role="status" className="mt-3 text-sm text-muted">Buscando la misma obra en LiveChart…</p>}
     {error && <p role="alert" className="mt-3 text-sm text-danger">{error}</p>}
@@ -46,7 +46,7 @@ export default function LiveChartPanel({ anime }: { anime: Anime }) {
               </button>
               <div className="grid gap-2 p-2.5"><h4 className="text-sm font-medium">{image.label}</h4>
                 {image.copyright && <p className="line-clamp-3 text-[10px] leading-relaxed text-muted">{image.copyright}</p>}
-                <button type="button" disabled={downloading !== null} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line-strong px-2 text-xs font-medium text-violet-soft disabled:opacity-50" onClick={async () => {
+                <button type="button" disabled={downloading !== null} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line-strong px-2 text-xs font-medium text-accent-soft disabled:opacity-50" onClick={async () => {
                   setDownloading(image.id); setError("");
                   try { await downloadFile(liveChartImageUrl(anime.id, image.id)); }
                   catch (e) { setError(e instanceof Error ? e.message : "No se pudo descargar la imagen."); }
@@ -57,7 +57,7 @@ export default function LiveChartPanel({ anime }: { anime: Anime }) {
           </div>
           {!data.images.length && <p className="text-sm text-muted">Esta ficha no tiene imágenes disponibles.</p>}
         </>}
-      <a href={data.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-violet-soft">Ver fuente en LiveChart <RiExternalLinkLine /></a>
+      <a href={data.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-accent-soft">Ver fuente en LiveChart <RiExternalLinkLine /></a>
     </div>}
   </section>;
 }

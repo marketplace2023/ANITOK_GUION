@@ -11,7 +11,6 @@ import type { AiProviderInfo, ProviderId } from "../types";
 import { useAuth } from "../auth";
 import { ThemeControl } from "../theme";
 import PageHeader from "../components/PageHeader";
-import { BlurFade } from "@/components/ui/blur-fade";
 import { cn } from "@/lib/utils";
 
 type State = "ok" | "pending" | "loading";
@@ -21,17 +20,17 @@ function Card({ icon: Icon, title, text, state, stateText, link }: {
 }) {
   return (
     <div className="flex gap-4 rounded-2xl border border-line bg-panel p-4">
-      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-violet-deep text-violet-soft"><Icon className="size-5" /></span>
+      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent-deep text-accent-soft"><Icon className="size-5" /></span>
       <div className="min-w-0 flex-1">
         <h3 className="font-semibold">{title}</h3>
         <p className="mt-1 text-sm text-muted">{text}</p>
         <span className={cn("mt-2.5 inline-flex items-center gap-2 text-xs font-medium",
           state === "ok" ? "text-success" : state === "pending" ? "text-warning" : "text-subtle")}>
-          <i className={cn("size-2 rounded-full", state === "ok" ? "bg-mint shadow-[0_0_8px_#34d399]" : state === "pending" ? "bg-amber" : "animate-pulse bg-subtle")} />
+          <i className={cn("size-2 rounded-full", state === "ok" ? "bg-mint" : state === "pending" ? "bg-amber" : "bg-subtle")} />
           {stateText}
         </span>
         {link && (
-          <a href={link.href} target="_blank" rel="noreferrer" className="mt-2 flex items-center gap-1 text-sm font-medium text-violet-soft">
+          <a href={link.href} target="_blank" rel="noreferrer" className="mt-2 flex items-center gap-1 text-sm font-medium text-accent-soft">
             {link.label} <RiExternalLinkLine />
           </a>
         )}
@@ -65,7 +64,7 @@ function AiPriority({ ai, offline }: { ai: { order: ProviderId[]; providers: AiP
   return (
     <section className="grid gap-3 rounded-2xl border border-line bg-panel p-4">
       <div className="flex items-start gap-3">
-        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-violet-deep text-violet-soft"><RiBrainLine className="size-5" /></span>
+        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent-deep text-accent-soft"><RiBrainLine className="size-5" /></span>
         <div className="min-w-0 flex-1">
           <h3 className="font-semibold">Prioridad de IA</h3>
           <p className="mt-1 text-sm text-muted">Se prueban en este orden. Si uno está saturado o tarda más de 25 s, pasa al siguiente y queda en pausa 3 minutos.</p>
@@ -78,8 +77,8 @@ function AiPriority({ ai, offline }: { ai: { order: ProviderId[]; providers: AiP
             const meta = PROVIDER_META[id];
             const paused = p?.pausedUntil ? Math.max(1, Math.ceil((p.pausedUntil - Date.now()) / 60000)) : 0;
             return (
-              <li key={id} className={cn("flex items-center gap-3 rounded-xl border p-2.5", id === firstActive ? "border-violet/60 bg-violet-deep/40" : "border-line-strong bg-ink/50", !p?.configured && "opacity-60")}>
-                <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-panel-2 font-display text-sm font-bold text-violet-soft">{i + 1}</span>
+              <li key={id} className={cn("flex items-center gap-3 rounded-xl border p-2.5", id === firstActive ? "border-accent/60 bg-accent-deep/40" : "border-line-strong bg-ink/50", !p?.configured && "opacity-60")}>
+                <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-panel-2 font-display text-sm font-bold text-accent-soft">{i + 1}</span>
                 <div className="min-w-0 flex-1">
                   <b className="block truncate text-sm">{PROVIDER_LABELS[id]}</b>
                   <small className="block truncate text-xs text-muted">{meta.text}</small>
@@ -99,7 +98,7 @@ function AiPriority({ ai, offline }: { ai: { order: ProviderId[]; providers: AiP
       )}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
         <span>{custom ? "Orden personalizado en este dispositivo" : "Orden predeterminado del servidor"}</span>
-        {custom && <button onClick={reset} className="font-medium text-violet-soft">Restablecer</button>}
+        {custom && <button onClick={reset} className="font-medium text-accent-soft">Restablecer</button>}
       </div>
     </section>
   );
@@ -114,50 +113,42 @@ export default function Settings() {
 
   return (
     <div className="grid grid-cols-1 gap-6">
-      <PageHeader eyebrow="AJUSTES" title="Configuración" subtitle="Tu sesión y el estado de las integraciones." />
+      <PageHeader title="Configuración" subtitle="Gestiona la apariencia, tu sesión y los proveedores de IA." />
 
       <section className="flex flex-col gap-4 rounded-2xl border border-line bg-panel p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div><h2 className="font-display font-semibold">Apariencia</h2><p className="mt-1 text-sm text-muted">Elige claro, oscuro o el tema del dispositivo. Se guarda en este navegador.</p></div>
+        <div><h2 className="font-display text-2xl leading-none font-semibold">Apariencia</h2><p className="mt-1 text-sm text-muted">Elige claro, oscuro o el tema del dispositivo. Se guarda en este navegador.</p></div>
         <ThemeControl />
       </section>
 
-      <BlurFade>
-        <div className="flex items-center gap-4 rounded-2xl border border-line bg-panel p-4">
-          <span className="grid size-12 shrink-0 place-items-center rounded-full bg-linear-to-br from-violet to-cyan font-display text-lg font-bold uppercase text-on-accent">{user.slice(0, 1) || "?"}</span>
-          <div className="min-w-0 flex-1">
-            <b className="block truncate">{user}</b>
-            <small className="text-xs text-muted">Sesión activa en este dispositivo</small>
-          </div>
-          <button onClick={logout} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-line-strong px-3 text-sm font-medium text-foreground active:bg-panel-2">
-            <RiLogoutBoxRLine className="size-4" /> Salir
-          </button>
+      <div className="flex items-center gap-4 rounded-2xl border border-line bg-panel p-4">
+        <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-accent-deep text-lg font-bold uppercase text-accent-soft">{user.slice(0, 1) || "?"}</span>
+        <div className="min-w-0 flex-1">
+          <b className="block truncate">{user}</b>
+          <small className="text-xs text-muted">Sesión activa en este dispositivo</small>
         </div>
-      </BlurFade>
+        <button onClick={logout} className="action-secondary shrink-0">
+          <RiLogoutBoxRLine aria-hidden="true" className="size-4" /> Salir
+        </button>
+      </div>
 
-      <BlurFade delay={0.03}>
-        <Link to="/library" className="flex items-center gap-4 rounded-2xl border border-line bg-panel p-4 active:bg-panel-2">
-          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-violet-deep text-violet-soft"><RiBookmark3Line className="size-5" /></span>
-          <span className="min-w-0 flex-1"><b className="block">Mis guiones</b><small className="text-[13px] text-muted">Tu biblioteca de contenido</small></span>
-          <RiArrowRightSLine className="size-5 text-subtle" />
-        </Link>
-      </BlurFade>
+      <Link to="/library" className="flex items-center gap-4 rounded-2xl border border-line bg-panel p-4 hover:bg-panel-2">
+        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent-deep text-accent-soft"><RiBookmark3Line aria-hidden="true" className="size-5" /></span>
+        <span className="min-w-0 flex-1"><b className="block">Mis guiones</b><small className="text-[13px] text-muted">Tu biblioteca de contenido</small></span>
+        <RiArrowRightSLine aria-hidden="true" className="size-5 text-subtle" />
+      </Link>
 
-      <BlurFade delay={0.05}><AiPriority ai={ai} offline={offline} /></BlurFade>
+      <AiPriority ai={ai} offline={offline} />
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        {[
-          <Card key="a" icon={RiDatabase2Line} title="AniList GraphQL" text="Catálogo, fichas y datos de tendencia." state="ok" stateText="API pública, sin clave" link={{ href: "https://docs.anilist.co/", label: "Documentación" }} />,
-          <Card key="lc" icon={RiDatabase2Line} title="LiveChart" text="Datos adicionales y visuales promocionales desde la ficha de cada anime." state="pending" stateText="Consulta bajo demanda · sin clave" link={{ href: "https://www.livechart.me", label: "Abrir LiveChart" }} />,
-          <Card key="n" icon={RiNewspaperLine} title="Noticias" text="Crunchyroll Noticias y Ramen Para Dos (español), Anime News Network y MyAnimeList (inglés)." state="ok" stateText="RSS públicos, sin clave" />,
-          <Card key="s" icon={RiShieldCheckLine} title="Seguridad" text="Login privado con contraseña cifrada (scrypt), sesión en cookie segura, límite de intentos, Helmet y validación Zod." state="ok" stateText="Protecciones activas" />,
-          <Card key="p" icon={RiSmartphoneLine} title="Instalar en el móvil" text="Abre la app en el navegador del teléfono y elige «Añadir a pantalla de inicio»." state="ok" stateText="Lista como app web (PWA)" />,
-        ].map((c, i) => <BlurFade key={i} delay={0.04 * i}>{c}</BlurFade>)}
+        <Card icon={RiDatabase2Line} title="AniList GraphQL" text="Catálogo, fichas y datos de tendencia." state="ok" stateText="API pública, sin clave" link={{ href: "https://docs.anilist.co/", label: "Documentación" }} />
+        <Card icon={RiDatabase2Line} title="LiveChart" text="Datos adicionales y visuales promocionales desde la ficha de cada anime." state="pending" stateText="Consulta bajo demanda · sin clave" link={{ href: "https://www.livechart.me", label: "Abrir LiveChart" }} />
+        <Card icon={RiNewspaperLine} title="Noticias" text="Crunchyroll Noticias y Ramen Para Dos (español), Anime News Network y MyAnimeList (inglés)." state="ok" stateText="RSS públicos, sin clave" />
+        <Card icon={RiShieldCheckLine} title="Seguridad" text="Login privado con contraseña protegida mediante scrypt, sesión en cookie segura, límite de intentos, Helmet y validación Zod." state="ok" stateText="Protecciones activas" />
+        <Card icon={RiSmartphoneLine} title="Instalar en el móvil" text="Abre la app en el navegador del teléfono y elige «Añadir a pantalla de inicio»." state="ok" stateText="Lista como app web (PWA)" />
       </div>
-      <BlurFade delay={0.2}>
-        <div className="rounded-2xl border border-line-strong bg-violet-deep p-4 text-sm leading-relaxed text-muted">
-          <b className="text-foreground">Para cambiar tu contraseña:</b> ejecuta <code className="rounded bg-ink px-1">npm run set-password -w backend</code> y copia los nuevos valores a Netlify. Cambiar <code className="rounded bg-ink px-1">AUTH_SECRET</code> cierra todas las sesiones abiertas.
-        </div>
-      </BlurFade>
+      <div className="rounded-2xl border border-line-strong bg-accent-deep p-4 text-sm leading-relaxed text-muted">
+        <b className="text-foreground">Cambio de contraseña.</b> Ejecuta <code className="rounded bg-ink px-1">npm run set-password -w backend</code> y copia los nuevos valores a Netlify. Cambiar <code className="rounded bg-ink px-1">AUTH_SECRET</code> cierra todas las sesiones abiertas.
+      </div>
     </div>
   );
 }

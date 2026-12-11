@@ -177,7 +177,7 @@ export function PlaceholdersAndVanishInput({
   return (
     <form
       className={cn(
-        "w-full relative h-13 rounded-full overflow-hidden bg-panel ring-1 ring-line-strong focus-within:ring-violet/70 shadow-[0_8px_30px_-12px_rgba(139,92,246,0.35)] transition duration-200",
+        "w-full relative h-13 rounded-full overflow-hidden bg-panel ring-1 ring-line-strong focus-within:ring-accent/70 shadow-[0_8px_30px_-12px_rgba(139,92,246,0.35)] transition duration-200",
         value && "bg-panel-2"
       )}
       onSubmit={handleSubmit}
@@ -210,7 +210,7 @@ export function PlaceholdersAndVanishInput({
         disabled={!value}
         type="submit"
         aria-label="Buscar"
-        className="absolute right-2 top-1/2 z-50 -translate-y-1/2 h-9 w-9 rounded-full bg-violet disabled:bg-line transition duration-200 flex items-center justify-center"
+        className="absolute right-2 top-1/2 z-50 -translate-y-1/2 h-9 w-9 rounded-full bg-accent disabled:bg-line transition duration-200 flex items-center justify-center"
       >
         <motion.svg
           xmlns="http://www.w3.org/2000/svg"

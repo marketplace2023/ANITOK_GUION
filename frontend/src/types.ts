@@ -20,6 +20,7 @@ export type GeneratedScript = {
   alternateHook?: { text: string; approach: string };
 };
 export type AnimeTrends = {
+  fetchedAt?: string;
   trendingScore: number; popularity: number; popularityGrowth7d: number | null;
   globalTrendingRank: number | null; status: string | null;
   nextEpisode: { episode: number; airsInHours: number } | null;
@@ -28,13 +29,16 @@ export type AnimeTrends = {
 };
 export type GenerateResponse = {
   script: GeneratedScript; model: string; provider: ProviderId;
-  stats: { narrationChars: number; targetChars: number };
+  stats: NarrationStats;
   trends: AnimeTrends | null;
   newsUsed?: number;
+  sources?: ScriptSource[];
 };
+export type NarrationStats = { narrationChars: number; targetChars: number; lengthStatus: "exact" | "approximate" | "unmatched" };
+export type ScriptSource = { title: string; publisher: string; url?: string; publishedAt?: string; consultedAt: string };
 export type NewsItem = {
   id: string; title: string; summary: string; link: string; image: string | null;
-  date: string; source: string; lang: "es" | "en";
+  date: string; source: string; lang: "es" | "en"; consultedAt?: string;
 };
 export type BrowseFilters = {
   q?: string; genre?: string; year?: number; season?: "WINTER" | "SPRING" | "SUMMER" | "FALL";

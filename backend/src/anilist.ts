@@ -2,12 +2,13 @@
 
 const ANILIST = "https://graphql.anilist.co";
 
-export async function queryAniList<T = any>(query: string, variables: Record<string, unknown> = {}): Promise<T> {
+export async function queryAniList<T = any>(query: string, variables: Record<string, unknown> = {}, signal?: AbortSignal): Promise<T> {
+  const timeout = AbortSignal.timeout(12_000);
   const response = await fetch(ANILIST, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify({ query, variables }),
-    signal: AbortSignal.timeout(12_000),
+    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
   });
   if (!response.ok) throw new Error(`AniList respondió ${response.status}`);
   const json = (await response.json()) as { data?: T; errors?: unknown[] };
@@ -31,10 +32,10 @@ export function memo<T>(ttlMs: number, max = 200) {
 const titlesCache = memo<(string | null)[]>(24 * 3_600_000);
 
 // Todos los nombres con los que se conoce un anime (para encontrar sus noticias)
-export function getAnimeTitles(id: number) {
+export function getAnimeTitles(id: number, signal?: AbortSignal) {
   return titlesCache(String(id), async () => {
     const data = await queryAniList<{ Media: { title: Record<string, string | null>; synonyms: string[] } | null }>(
-      `query ($id: Int) { Media(id: $id, type: ANIME) { title { romaji english } synonyms } }`, { id }
+      `query ($id: Int) { Media(id: $id, type: ANIME) { title { romaji english } synonyms } }`, { id }, signal
     );
     if (!data.Media) return [];
     // Solo sinónimos en alfabeto latino (los feeds no usan japonés)

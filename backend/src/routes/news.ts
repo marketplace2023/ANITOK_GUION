@@ -14,7 +14,10 @@ router.get("/", async (req, res, next) => {
   try {
     const news = await getNews();
     const results = filterNews(news.items, parsed.data.lang, parsed.data.q).slice(0, parsed.data.limit);
-    res.json({ results, updatedAt: new Date(news.at).toISOString(), failedSources: news.failed });
+    res.json({
+      results, updatedAt: new Date(news.at).toISOString(), checkedAt: new Date(news.checkedAt).toISOString(),
+      failedSources: news.failed, stale: news.stale,
+    });
   } catch (error) { next(error); }
 });
 

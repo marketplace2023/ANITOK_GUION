@@ -1,32 +1,41 @@
 # AnimeTok AI
 
-Aplicación web (pensada primero para móvil e instalable como PWA) para explorar anime con AniList y generar guiones cortos para TikTok con IA: hook, narración, plan visual, CTA, caption, hashtags, palabras clave SEO y el mejor momento para publicar, usando datos de tendencia reales.
+Aplicación web para explorar anime con AniList y crear guiones cortos para TikTok. Incluye gancho, narración, plan visual, cierre, caption, hashtags, palabras clave y una sugerencia editorial de publicación. Se puede instalar desde el navegador del móvil.
 
 ## Stack
 - Frontend: React 18, Vite, TypeScript, Tailwind CSS 4, React Router, Motion.
-- UI: componentes de [Magic UI](https://magicui.design) y [Aceternity UI](https://ui.aceternity.com) (instalados con el CLI de shadcn en `frontend/src/components/ui`) e iconos de `react-icons`.
+- UI: Tailwind CSS, iconos de `react-icons` y tipografías Barlow Condensed e Instrument Sans servidas por la aplicación. Los componentes reutilizables viven en `frontend/src/components`.
 - Backend: Node.js, Express, TypeScript, Zod, Helmet, rate limiting.
 - Anime y tendencias: AniList GraphQL (API pública, sin clave).
 - IA: Google Gemini (`@google/genai`) con respaldo automático en NVIDIA Build (Nemotron y Gemma 4), SenseNova, modelos gratuitos de OpenRouter y Lu Labs.
-- Persistencia preparada: PostgreSQL + Prisma (esquema incluido).
+- Biblioteca de guiones local, vinculada a la cuenta en el navegador.
 
 ## Requisitos
-- Node.js 20+
+- Node.js 24 LTS
 - Al menos una clave de Google AI Studio, NVIDIA Build, SenseNova, OpenRouter o Lu Labs.
-- PostgreSQL si quieres habilitar persistencia.
 
 ## Inicio rápido
-1. Copia `backend/.env.example` a `backend/.env`.
-2. Configura al menos una clave: `GEMINI_API_KEY`, `NVIDIA_API_KEY`, `NVIDIA_GEMMA_API_KEY`, `SENSENOVA_API_KEY`, `OPENROUTER_API_KEY` o `LU_LABS_API_KEY`. Por defecto se prueba Gemini → NVIDIA Nemotron → SenseNova → NVIDIA Gemma → OpenRouter → Lu Labs, omitiendo proveedores sin clave; el orden se cambia en **Ajustes → Prioridad de IA**.
-3. Crea tu usuario y contraseña: `npm run set-password -w backend` (guarda solo el hash en `backend/.env`).
-4. Ejecuta `npm install`.
+1. Ejecuta `npm ci`.
+2. Copia `backend/.env.example` a `backend/.env` y configura al menos una clave de IA. Se prueban los servicios configurados según el orden de **Ajustes → Prioridad de IA**.
+3. Crea tu usuario y contraseña con `npm run set-password -w backend`. La contraseña se guarda como hash en `backend/.env`.
+4. Si tienes Redis REST de Upstash para compartir límites, configura `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN` juntos.
 5. Ejecuta `npm run dev`.
 6. Frontend: http://localhost:5173 · API: http://localhost:4000/api/health
 
 Tras cambiar `backend/.env`, reinicia `npm run dev` (el modo watch no vuelve a leer el `.env`).
 
+Para verificar cambios, ejecuta `npm run typecheck`, `npm test` y `npm run build`. El flujo de CI ejecuta los mismos pasos con Node 24.
+
+## Generador y biblioteca
+
+Elige un anime, escribe qué quieres contar, selecciona el permiso de spoilers e indica una longitud de 100 a 3000 caracteres. El contador mide el cuerpo de la narración con espacios internos y signos. Normaliza el texto a Unicode NFC y cuenta unidades UTF-16, por lo que algunos emojis cuentan como dos. El gancho y el cierre tienen su propio espacio.
+
+Si el ajuste automático queda corto o largo, el guion se conserva. Puedes editarlo, usar **Ajustar al objetivo** sobre el mismo texto o guardarlo como borrador. Activar el modo exacto bloquea la exportación de la narración hasta alcanzar el objetivo. El archivo de texto incluye el plan visual, caption, hashtags, palabras clave y fuentes disponibles.
+
+**Mis guiones** guarda el resultado y sus parámetros para la cuenta activa en este navegador. Puedes volver a abrirlo después de recargar o descargarlo desde la Biblioteca. Los datos son locales a ese navegador y dispositivo. Descarga los guiones que quieras conservar fuera de él.
+
 ## Interfaz y portadas
-Las vistas se adaptan a móvil, tablet y escritorio. Las cabeceras comparten Magic Card y Blur Fade de Magic UI y Spotlight de Aceternity; los accesos del inicio usan Bento Grid de Aceternity. Ambos registros están configurados en `frontend/components.json`. Los componentes se guardan como código local y respetan la preferencia de movimiento reducido.
+El Inicio usa una portada vertical para móvil y un banner de AniList en pantallas grandes. El catálogo presenta las carátulas con las acciones para abrir la ficha o ampliar la imagen. El editor aprovecha dos columnas cuando hay espacio y desplaza la vista al guion en pantallas estrechas. Las pantallas comparten la navegación, el símbolo de marca y los estados de acción y selección. Consulta [el sistema de diseño](DESIGN.md) para reutilizar esos criterios.
 
 La lupa de las tarjetas y del selector de anime abre la portada sin seleccionar el anime. También puedes tocar la portada del anime elegido en la ficha, el generador o Escenas. El visor muestra la imagen completa de AniList (`extraLarge`, con respaldo en `large`), permite ampliar y desplazar, abrir el original, cerrar con Escape y volver al control de origen con el teclado. Una imagen ausente o que no carga muestra un estado de error con reintento.
 
@@ -44,9 +53,10 @@ El repositorio incluye `netlify.toml`: el frontend se publica como sitio estáti
 
 1. Netlify → **Add new project → Import an existing project → GitHub** y elige este repositorio. La configuración de build se lee de `netlify.toml`.
 2. En **Site configuration → Environment variables** añade `APP_USER`, `APP_PASSWORD_HASH` y `AUTH_SECRET` (los imprime `npm run set-password -w backend`) y las claves de los proveedores elegidos: `GEMINI_API_KEY`, `NVIDIA_API_KEY`, `NVIDIA_GEMMA_API_KEY`, `SENSENOVA_API_KEY`, `OPENROUTER_API_KEY` y/o `LU_LABS_API_KEY` (y el resto de variables de `backend/.env.example` si quieres cambiar sus valores). No definas `VITE_API_URL`.
-3. Despliega. Comprueba `https://TU-SITIO.netlify.app/api/health`.
+3. Configura `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN` con alcance de Functions para compartir los contadores y la concurrencia entre instancias.
+4. Despliega. Comprueba `https://TU-SITIO.netlify.app/api/health`. Con sesión iniciada, `usageLimits` muestra el modo configurado. Comprueba Node 24 en el build y en la configuración de Functions del sitio.
 
-Las funciones de Netlify cortan a los 60 s: por eso la cadena de modelos tiene un presupuesto total (`AI_TOTAL_TIMEOUT_MS`, 50 s por defecto).
+La generación y el ajuste comparten un presupuesto máximo de 50 segundos por solicitud, incluidas las consultas de contexto. Las Functions síncronas de Netlify tienen un límite de 60 segundos. [Configuración de Netlify Functions](https://docs.netlify.com/build/functions/configuration/)
 
 ## Variables
 - `GEMINI_API_KEY` / `NVIDIA_API_KEY` / `NVIDIA_GEMMA_API_KEY` / `SENSENOVA_API_KEY` / `OPENROUTER_API_KEY` / `LU_LABS_API_KEY`: nunca deben incluirse en el frontend ni en variables `VITE_`.
@@ -55,7 +65,9 @@ Las funciones de Netlify cortan a los 60 s: por eso la cadena de modelos tiene u
 - `NVIDIA_GEMMA_MODEL`: modelo de Gemma en NVIDIA Build (por defecto `google/gemma-4-31b-it`). Usa su propia clave `NVIDIA_GEMMA_API_KEY` y se prueba después de Nemotron, incluso si es el único proveedor configurado.
 - `OPENROUTER_MODELS`: modelos de OpenRouter que se prueban si fallan Gemini y NVIDIA.
 - `LU_LABS_MODEL`: modelo de Lu Labs (por defecto `mistralai/Mistral-Small-3.2-24B-Instruct-2506`). Usa `LU_LABS_API_KEY` y el endpoint `https://lu-labs.ai/api/inference/v1/chat/completions`, sin streaming. La API consume créditos incluso con modelos Flash; por defecto queda al final de la cadena. Catálogo y condiciones: https://lu-labs.ai/docs/api.
-- `AI_TOTAL_TIMEOUT_MS`: presupuesto compartido de toda la cadena; si se agota, no se prueban los modelos restantes.
+- `AI_TOTAL_TIMEOUT_MS` (50000): presupuesto de la solicitud completa de generación o ajuste, de 5000 a 50000 ms. Incluye el contexto y todos los intentos.
+- `AI_REQUEST_LIMIT` (20): solicitudes de generación o ajuste por cuenta cada 15 minutos. Una cuenta puede tener una solicitud de guion en curso.
+- `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN`: comparten los límites de API, login y generación, y el control de concurrencia. Sin estas variables funcionan en memoria por instancia. Si el almacén compartido está configurado y falla, el login y la generación devuelven un error temporal. [Redis REST de Upstash](https://upstash.com/docs/redis/features/restapi)
 - `AI_PROVIDER_ORDER`: orden de prioridad por defecto (`gemini,nemotron,sensenova,gemma,openrouter,lulabs`). Desde **Ajustes → Prioridad de IA** se puede reordenar por dispositivo; los servicios no listados se añaden al final como respaldo.
 - `AI_PROVIDER_TIMEOUT_MS` (25 s): tiempo máximo por servicio, sumando sus modelos, antes de pasar al siguiente.
 - `AI_COOLDOWN_MS` (3 min): si un servicio está saturado (429/503) o no responde, queda en pausa y pasa al final de la cola. Ajustes muestra qué servicios están en pausa.
@@ -63,7 +75,7 @@ Las funciones de Netlify cortan a los 60 s: por eso la cadena de modelos tiene u
 - `CLIENT_ORIGIN`: origen exacto del frontend en producción.
 
 ## Login
-La app es privada para un solo usuario: toda la API (salvo `/api/health` y `/api/auth/*`) exige sesión. La contraseña se guarda como hash scrypt, la sesión es una cookie HttpOnly firmada (30 días) y el login admite 10 intentos fallidos cada 15 minutos por IP. Si falta la configuración, la API queda cerrada.
+La app es privada para un solo usuario. Toda la API, salvo `/api/health` y `/api/auth/*`, exige sesión. La contraseña se guarda como hash scrypt, la sesión usa una cookie HttpOnly firmada (30 días) y el login admite 10 intentos fallidos cada 15 minutos por IP. Un hash ausente o inválido deja el acceso deshabilitado.
 
 ## Buscador de escenas
 Pestaña **Escenas**: clips de Sakugabooru por anime y tipo de escena (peleas, efectos, llanto…), miniaturas reales de cada episodio con el minuto exacto y clip vía [trace.moe](https://trace.moe), escenas de personajes en Dailymotion (API pública, sin clave ni tarjeta) e identificación de capturas. Dailymotion solo deja incrustar vídeos con un reproductor propio: sin `DAILYMOTION_PLAYER_ID` (cuenta gratuita de Dailymotion Studio) cada clip se abre en Dailymotion. Con `YOUTUBE_API_KEY` se usa YouTube y, si falla o agota la cuota, Dailymotion. trace.moe se llama desde el navegador (100 búsquedas gratis al mes por IP).
@@ -82,20 +94,20 @@ Pestaña **Escenas**: clips de Sakugabooru por anime y tipo de escena (peleas, e
 - `GET /api/anime/:id`
 - `GET /api/anime/:id/trends`
 - `POST /api/scripts/generate`
+- `POST /api/scripts/adjust` ajusta una narración existente. Las dos rutas devuelven el borrador y su conteo. Cuando se solicita longitud exacta y queda pendiente, responden HTTP 422 con el código `NARRATION_LENGTH_UNMATCHED` y conservan el borrador en la respuesta.
 
 ## Estado del proyecto
-Incluye navegación móvil con barra de pestañas, inicio con animes en tendencia, búsqueda en AniList, ficha de anime, panel de tendencias, generación con 23 tipos de contenido (qué cuentas: análisis de la serie o de un personaje, Top 3/5/7/10 de personajes, villanos, peleas…, curiosidades y anécdotas, etc.) y 32 tonos independientes (cómo lo cuentas: cálido, filosófico, frío, eufórico, carismático, alegre…), personaje central opcional, voz del narrador (género, edad, variante del español, público y estilo de narración), longitud por caracteres (300–1500), noticias de anime y login privado, además de validación y protecciones HTTP básicas. La biblioteca persistente y el login todavía no están conectados: el esquema Prisma es la base para implementarlos.
+Incluye catálogo y tendencias de AniList, fichas y visuales de LiveChart, buscador de escenas, noticias con enlaces a sus fuentes, generación de guiones y biblioteca local. Las opciones de tipo de contenido y tono se pueden indicar en el encargo del generador. Si los feeds fallan, Noticias indica la última consulta y muestra la antigüedad de la copia guardada cuando está disponible.
 
 TikTok no ofrece una API pública gratuita de tendencias: las señales de tendencia vienen de AniList y el panel enlaza al TikTok Creative Center para revisar hashtags manualmente.
 
 ## Producción: antes de publicar
-Este repositorio es una base funcional de desarrollo, no un despliegue certificado. Antes de producción:
+Antes de desplegar:
 - Configura HTTPS, secretos del proveedor y `CLIENT_ORIGIN`.
-- Añade autenticación (Supabase Auth recomendado) y autorización por usuario.
-- Conecta Prisma a PostgreSQL y crea migraciones.
-- Implementa persistencia de guiones, cuotas por usuario, observabilidad y alertas.
-- Revisa términos, atribución, caché y límites de AniList y Google.
-- Añade pruebas automatizadas, revisión de seguridad y política de privacidad.
+- Configura Redis REST compartido y revisa la cuota por cuenta antes de habilitar proveedores que consumen créditos.
+- Comprueba el login y una generación en un despliegue de prueba. Los logs de `script_request` registran duración, fase, intentos por proveedor y resultado.
+- Si necesitas sincronizar guiones entre dispositivos, prepara almacenamiento con autorización por cuenta. El esquema de Prisma se conserva como referencia y los paquetes se incorporarían con esa implementación.
+- Revisa las condiciones de uso, atribución, caché y límites de cada fuente externa.
 - No uses imágenes o fragmentos de anime sin los derechos necesarios.
 
 ## Datos

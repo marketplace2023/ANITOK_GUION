@@ -8,12 +8,14 @@ import { config } from "./config.js";
 
 export const PROVIDER_IDS = ["gemini", "nemotron", "sensenova", "gemma", "openrouter", "lulabs"] as const;
 export type ProviderId = (typeof PROVIDER_IDS)[number];
-export type JsonResult = { data: unknown; provider: ProviderId; model: string };
+type JsonResult<T> = { data: T; provider: ProviderId; model: string };
 
-type GenerateOptions = {
+type GenerateOptions<T> = {
   budgetMs?: number;
   temperature?: number;
-  validate?: (data: unknown) => boolean;
+  signal?: AbortSignal;
+  parse?: (data: unknown) => T;
+  onAttempt?: (provider: ProviderId) => void;
 };
 
 export class AiProvidersError extends Error {
@@ -64,17 +66,17 @@ export function providerInfo() {
   };
 }
 
-async function callGemini(model: string, prompt: string, timeoutMs: number, temperature?: number): Promise<string> {
+async function callGemini(model: string, prompt: string, signal: AbortSignal, temperature?: number): Promise<string> {
   const ai = new GoogleGenAI({ apiKey: config.GEMINI_API_KEY! });
   const response = await ai.models.generateContent({
     model,
     contents: prompt,
-    config: { responseMimeType: "application/json", temperature: temperature ?? 0.85, abortSignal: AbortSignal.timeout(timeoutMs) },
+    config: { responseMimeType: "application/json", temperature: temperature ?? 0.85, abortSignal: signal },
   });
   return response.text?.trim() ?? "";
 }
 
-async function callChatCompletion(provider: Exclude<ProviderId, "gemini">, model: string, prompt: string, timeoutMs: number, temperature?: number): Promise<string> {
+async function callChatCompletion(provider: Exclude<ProviderId, "gemini">, model: string, prompt: string, signal: AbortSignal, temperature?: number): Promise<string> {
   const isNvidia = provider === "nemotron" || provider === "gemma";
   const isGemma = provider === "gemma";
   const url = {
@@ -101,9 +103,9 @@ async function callChatCompletion(provider: Exclude<ProviderId, "gemini">, model
       ...(provider === "sensenova" || provider === "lulabs" ? { stream: false, max_tokens: 4096 } : {}),
       ...(provider === "nemotron" ? { chat_template_kwargs: { enable_thinking: false } } : {}),
     }),
-    signal: AbortSignal.timeout(timeoutMs),
+    signal,
   });
-  const json = (await res.json().catch(() => ({}))) as { error?: string | { message?: string }; choices?: { message?: { content?: string } }[] };
+  const json = (await res.json().catch(() => { signal.throwIfAborted(); return {}; })) as { error?: string | { message?: string }; choices?: { message?: { content?: string } }[] };
   if (!res.ok || json.error) throw new Error(`${provider} ${res.status}: ${typeof json.error === "string" ? json.error : json.error?.message ?? "error desconocido"}`);
   return json.choices?.[0]?.message?.content?.trim() ?? "";
 }
@@ -118,7 +120,8 @@ function parseJson(raw: string): unknown {
 const isOverload = (msg: string) => /\b(429|503|502|504)\b|UNAVAILABLE|RESOURCE_EXHAUSTED|high demand|overloaded|rate.?limit|quota|aborted|timeout|timed out/i.test(msg);
 const isTimeout = (msg: string) => /aborted|timeout|timed out/i.test(msg);
 
-export async function generateJson(prompt: string, requestedOrder?: readonly string[], options: GenerateOptions = {}): Promise<JsonResult> {
+export async function generateJson<T = unknown>(prompt: string, requestedOrder?: readonly string[], options: GenerateOptions<T> = {}): Promise<JsonResult<T>> {
+  options.signal?.throwIfAborted();
   const configured = resolveOrder(requestedOrder).filter((id) => PROVIDERS[id].key());
   if (!configured.length) throw new Error("No hay ningún proveedor de IA configurado.");
   // Los servicios en pausa pasan al final (se prueban solo si los demás fallan y queda tiempo)
@@ -137,19 +140,25 @@ export async function generateJson(prompt: string, requestedOrder?: readonly str
     const serviceDeadline = Math.min(deadline, Date.now() + providerWindow);
     let overloaded = false;
     for (const model of PROVIDERS[provider].models()) {
+      options.signal?.throwIfAborted();
       const remaining = serviceDeadline - Date.now();
       if (remaining < 3000) { overloaded = true; break; }
       const timeoutMs = Math.min(config.GEMINI_TIMEOUT_MS, remaining - 500);
+      const timeout = AbortSignal.timeout(timeoutMs);
+      const signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout;
       const started = Date.now();
+      options.onAttempt?.(provider);
       try {
-        const raw = provider === "gemini" ? await callGemini(model, prompt, timeoutMs, options.temperature)
-          : await callChatCompletion(provider, model, prompt, timeoutMs, options.temperature);
+        const raw = provider === "gemini" ? await callGemini(model, prompt, signal, options.temperature)
+          : await callChatCompletion(provider, model, prompt, signal, options.temperature);
+        signal.throwIfAborted();
         if (!raw) throw new Error("respuesta vacía");
-        const data = parseJson(raw);
-        if (options.validate && !options.validate(data)) throw new Error("respuesta con formato inesperado");
+        const parsed = parseJson(raw);
+        const data = options.parse ? options.parse(parsed) : parsed as T;
         health[provider] = { lastOk: Date.now(), lastMs: Date.now() - started };
         return { data, provider, model };
       } catch (error) {
+        options.signal?.throwIfAborted();
         lastError = error;
         const msg = error instanceof Error ? error.message : String(error);
         if (isTimeout(msg)) timedOut = true;

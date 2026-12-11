@@ -53,8 +53,8 @@ export default function AnimePicker({ onPick, onCancel, autoFocus = true, compac
     <div className={compact ? "min-w-0" : "rounded-2xl border border-line-strong bg-panel-2 p-3"}>
       <div className="relative">
         <RiSearchLine className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-subtle" />
-        <input autoFocus={autoFocus} aria-label="Buscar anime" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Busca un anime por título" className="h-12 w-full rounded-xl border border-line-strong bg-ink/70 pl-11 pr-11 text-foreground outline-none placeholder:text-muted focus:border-violet" />
-        {searching ? <RiLoader4Line className="absolute right-3.5 top-1/2 size-5 -translate-y-1/2 animate-spin text-violet-soft" />
+        <input autoFocus={autoFocus} aria-label="Buscar anime" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Busca un anime por título" className="h-12 w-full rounded-xl border border-line-strong bg-ink/70 pl-11 pr-11 text-foreground outline-none placeholder:text-muted focus:border-accent" />
+        {searching ? <RiLoader4Line className="absolute right-3.5 top-1/2 size-5 -translate-y-1/2 animate-spin text-accent-soft" />
           : q && <button type="button" onClick={() => setQ("")} aria-label="Borrar" className="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-lg text-muted"><RiCloseLine className="size-5" /></button>}
       </div>
 
@@ -68,7 +68,7 @@ export default function AnimePicker({ onPick, onCancel, autoFocus = true, compac
                   <b className="block truncate text-sm">{titleOf(a)}</b>
                   <small className="block truncate text-xs text-muted">{[a.format, a.seasonYear, a.genres?.slice(0, 2).join(", ")].filter(Boolean).join(" · ")}</small>
                 </span>
-                {picking === a.id && <RiLoader4Line className="size-5 animate-spin text-violet-soft" />}
+                {picking === a.id && <RiLoader4Line className="size-5 animate-spin text-accent-soft" />}
               </button>
               <CoverPreviewButton anime={a} className="absolute right-1 top-2" />
             </li>
@@ -76,7 +76,7 @@ export default function AnimePicker({ onPick, onCancel, autoFocus = true, compac
           {!searching && !results.length && <li className="p-3 text-center text-sm text-muted">Sin resultados para “{q}”.</li>}
         </ul>
       ) : compact && !showTrending ? (
-        <button type="button" onClick={() => setShowTrending(true)} className="mt-1 inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-medium text-violet-soft hover:underline">
+        <button type="button" onClick={() => setShowTrending(true)} className="mt-1 inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-medium text-accent-soft hover:underline">
           <RiFireFill aria-hidden="true" /> Ver anime en tendencia
         </button>
       ) : (

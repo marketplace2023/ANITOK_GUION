@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion, useDragControls } from "motion/react";
 import { RiCloseLine, RiEqualizerLine, RiFilmLine, RiFireFill, RiNewspaperLine, RiSearchLine, RiSparkling2Fill, RiStarFill } from "react-icons/ri";
@@ -9,12 +9,9 @@ import AnimeCover from "../components/AnimeCover";
 import LiveChartPanel from "../components/LiveChartPanel";
 import NewsCard from "../components/NewsCard";
 import PageHeader from "../components/PageHeader";
-import { PlaceholdersAndVanishInput } from "@/components/ui/placeholders-and-vanish-input";
-import { BlurFade } from "@/components/ui/blur-fade";
-import { ShimmerButton } from "@/components/ui/shimmer-button";
 import { cn } from "@/lib/utils";
+import { createLatestRequest } from "@/lib/latestRequest";
 
-const placeholders = ["Busca un anime (opcional)…", "Frieren", "Jujutsu Kaisen", "Solo Leveling", "Dandadan"];
 const SORTS: [NonNullable<BrowseFilters["sort"]>, string][] = [["TRENDING_DESC", "Tendencia"], ["POPULARITY_DESC", "Más populares"], ["SCORE_DESC", "Mejor valorados"], ["START_DATE_DESC", "Más recientes"]];
 const GENRE_ES: Record<string, string> = {
   Action: "Acción", Adventure: "Aventura", Comedy: "Comedia", Drama: "Drama", Ecchi: "Ecchi", Fantasy: "Fantasía", Horror: "Terror",
@@ -28,10 +25,10 @@ const thisYear = new Date().getFullYear();
 const YEARS = Array.from({ length: thisYear + 1 - 1980 + 1 }, (_, i) => thisYear + 1 - i);
 
 const chip = (active: boolean) => cn(
-  "h-9 shrink-0 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-medium transition active:scale-95",
-  active ? "border-violet bg-violet-deep text-violet-soft" : "border-line-strong bg-panel text-muted"
+  "min-h-10 shrink-0 whitespace-nowrap rounded-lg border px-3 text-sm font-medium transition-colors",
+  active ? "border-accent/50 bg-accent-deep text-accent-soft" : "border-line bg-panel text-muted hover:bg-panel-2"
 );
-const selectCls = "h-11 w-full rounded-xl border border-line-strong bg-ink/60 pl-3 pr-9 text-sm text-foreground outline-none focus:border-violet";
+const selectCls = "h-11 w-full rounded-xl border border-line-strong bg-ink/60 pl-3 pr-9 text-sm text-foreground outline-none focus:border-accent";
 
 export default function Catalog() {
   const [params, setParams] = useSearchParams();
@@ -46,62 +43,78 @@ export default function Catalog() {
   const [page, setPage] = useState(1);
   const [hasNext, setHasNext] = useState(false);
   const [total, setTotal] = useState(0);
+  const [requests] = useState(createLatestRequest);
 
   useEffect(() => { getGenres().then((d) => setGenres(d.genres)).catch(() => {}); }, []);
 
-  async function load(f: BrowseFilters, nextPage = 1) {
+  function load(f: BrowseFilters, nextPage = 1) {
     setLoading(true); setError("");
-    try {
-      const d = await browseAnime(f, nextPage);
-      setResults((prev) => (nextPage === 1 ? d.results : [...prev, ...d.results]));
-      setHasNext(d.pageInfo.hasNextPage); setPage(nextPage); setTotal(d.pageInfo.total);
-    } catch (e) { setError(e instanceof Error ? e.message : "No se pudo cargar el catálogo."); }
-    finally { setLoading(false); }
+    if (nextPage === 1) {
+      setResults([]); setPage(1); setHasNext(false); setTotal(0);
+    }
+    void requests.run(
+      (signal) => browseAnime(f, nextPage, signal),
+      (d) => {
+        setResults((prev) => (nextPage === 1 ? d.results : [...prev, ...d.results]));
+        setHasNext(d.pageInfo.hasNextPage); setPage(nextPage); setTotal(d.pageInfo.total);
+      },
+      (e) => setError(e instanceof Error ? e.message : "No se pudo cargar el catálogo."),
+      () => setLoading(false),
+    );
   }
 
   // Al entrar ya hay resultados (en tendencia); cada cambio de filtro recarga
-  useEffect(() => { load(filters, 1); }, [filters]);
+  useEffect(() => { load(filters, 1); return requests.cancel; }, [filters, requests]);
 
   useEffect(() => {
     const id = Number(params.get("anime"));
-    if (id) getAnime(id).then(setSelected).catch(() => {});
-    else setSelected(null);
+    const controller = new AbortController();
+    setSelected(null);
+    if (id) getAnime(id, controller.signal).then((data) => { if (!controller.signal.aborted) setSelected(data); }).catch(() => {});
+    return () => controller.abort();
   }, [params]);
 
   const close = () => { params.delete("anime"); setParams(params, { replace: true }); };
-  const set = (patch: Partial<BrowseFilters>) => setFilters((f) => ({ ...f, ...patch }));
+  const set = (patch: Partial<BrowseFilters>) => { requests.cancel(); setFilters((f) => ({ ...f, ...patch })); };
   const extraCount = [filters.year, filters.season, filters.format, filters.status].filter(Boolean).length;
   const anyFilter = Boolean(filters.q || filters.genre || extraCount);
-  const clearAll = () => setFilters({ sort: "TRENDING_DESC" });
+  const clearAll = () => { requests.cancel(); setTyped(""); setFilters({ sort: "TRENDING_DESC" }); };
 
   return (
     <div className="grid grid-cols-1 gap-5">
-      <PageHeader eyebrow="BASE DE DATOS ANIME" title="Explorar" highlight="anime" subtitle="Filtra por género, temporada o popularidad. Escribir es opcional." />
+      <PageHeader title="Catálogo de anime" subtitle="Busca una serie o explora por género, temporada y popularidad." />
 
-      <BlurFade delay={0.05} className="grid gap-3">
-        <PlaceholdersAndVanishInput
-          placeholders={placeholders}
-          onChange={(e) => setTyped(e.target.value)}
-          onSubmit={(e) => { e.preventDefault(); if (typed.trim()) set({ q: typed.trim(), sort: undefined }); }}
-        />
+      <div className="grid gap-3">
+        <form role="search" className="flex gap-2 sm:max-w-xl" onSubmit={(e) => {
+          e.preventDefault();
+          const query = typed.trim();
+          set({ q: query || undefined, sort: query ? undefined : filters.sort });
+        }}>
+          <div className="relative min-w-0 flex-1">
+            <RiSearchLine aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-subtle" />
+            <input id="catalog-search" aria-label="Buscar anime por título" type="search" value={typed} onChange={(e) => setTyped(e.target.value)}
+              placeholder="Título del anime" className="h-12 w-full rounded-xl border border-line-strong bg-panel pr-3 pl-10 text-foreground placeholder:text-subtle" />
+          </div>
+          <button type="submit" className="action-primary shrink-0">Buscar</button>
+        </form>
 
         {/* Orden */}
         <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           {SORTS.map(([v, l]) => (
-            <button key={v} onClick={() => set({ sort: v })} className={cn(chip(filters.sort === v), "inline-flex items-center gap-1")}>
+            <button key={v} type="button" aria-pressed={filters.sort === v} onClick={() => set({ sort: v })} className={cn(chip(filters.sort === v), "inline-flex items-center gap-1")}>
               {v === "TRENDING_DESC" && <RiFireFill className="text-warning" />}{l}
             </button>
           ))}
-          <button onClick={() => setShowMore((s) => !s)} className={cn(chip(showMore || extraCount > 0), "inline-flex items-center gap-1.5")}>
+          <button type="button" aria-expanded={showMore} onClick={() => setShowMore((s) => !s)} className={cn(chip(showMore || extraCount > 0), "inline-flex items-center gap-1.5")}>
             <RiEqualizerLine /> Filtros{extraCount ? ` (${extraCount})` : ""}
           </button>
         </div>
 
         {/* Géneros */}
         <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
-          <button onClick={() => set({ genre: undefined })} className={chip(!filters.genre)}>Todos</button>
+          <button type="button" aria-pressed={!filters.genre} onClick={() => set({ genre: undefined })} className={chip(!filters.genre)}>Todos</button>
           {genres.map((g) => (
-            <button key={g} onClick={() => set({ genre: filters.genre === g ? undefined : g })} className={chip(filters.genre === g)}>{GENRE_ES[g] ?? g}</button>
+            <button key={g} type="button" aria-pressed={filters.genre === g} onClick={() => set({ genre: filters.genre === g ? undefined : g })} className={chip(filters.genre === g)}>{GENRE_ES[g] ?? g}</button>
           ))}
         </div>
 
@@ -132,22 +145,22 @@ export default function Catalog() {
             <span className="min-w-0 truncate">
               {filters.q ? <>Resultados para <b className="text-foreground">“{filters.q}”</b></> : <>{total.toLocaleString("es")} animes</>}
             </span>
-            {anyFilter && <button onClick={clearAll} className="inline-flex shrink-0 items-center gap-1 font-medium text-violet-soft"><RiCloseLine /> Limpiar filtros</button>}
+            {anyFilter && <button onClick={clearAll} className="inline-flex shrink-0 items-center gap-1 font-medium text-accent-soft"><RiCloseLine /> Limpiar filtros</button>}
           </div>
         )}
-      </BlurFade>
+      </div>
 
       {error && <div className="rounded-xl border border-danger-line bg-danger-surface p-3 text-sm text-danger">{error}</div>}
 
       {loading && !results.length ? (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
-          {Array.from({ length: 6 }).map((_, i) => <div key={i} className="aspect-3/4 animate-pulse rounded-2xl bg-panel" />)}
+          {Array.from({ length: 6 }).map((_, i) => <div key={i} className="aspect-[2/3] rounded-xl bg-panel-2 motion-safe:animate-pulse" />)}
         </div>
       ) : results.length ? (
         <>
           <div className={cn("grid grid-cols-2 gap-3 transition-opacity sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5", loading && page === 1 && "opacity-50")}>
             {results.map((a, i) => (
-              <BlurFade key={a.id} delay={0.03 * (i % 12)} inView><AnimeCard anime={a} /></BlurFade>
+              <AnimeCard key={a.id} anime={a} />
             ))}
           </div>
           {hasNext && (
@@ -158,10 +171,10 @@ export default function Catalog() {
         </>
       ) : (
         <div className="flex flex-col items-center rounded-3xl border border-dashed border-line-strong bg-panel/50 px-6 py-14 text-center">
-          <span className="grid size-14 place-items-center rounded-2xl bg-violet-deep text-violet-soft"><RiSearchLine className="size-6" /></span>
+          <span className="grid size-14 place-items-center rounded-2xl bg-accent-deep text-accent-soft"><RiSearchLine className="size-6" /></span>
           <h3 className="mt-4 font-display text-lg font-semibold">Sin resultados</h3>
           <p className="mt-1 max-w-xs text-sm text-muted">Prueba con otros filtros.</p>
-          <button onClick={clearAll} className="mt-4 text-sm font-semibold text-violet-soft">Limpiar filtros</button>
+          <button onClick={clearAll} className="mt-4 text-sm font-semibold text-accent-soft">Limpiar filtros</button>
         </div>
       )}
 
@@ -174,24 +187,35 @@ function AnimeSheet({ anime, onClose }: { anime: Anime; onClose: () => void }) {
   const title = anime.title.english || anime.title.romaji || "Anime";
   const dragControls = useDragControls();
   const navigate = useNavigate();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
   const [news, setNews] = useState<NewsItem[] | null>(null);
   useEffect(() => {
+    const controller = new AbortController();
     setNews(null);
-    getAnimeNews(anime.id).then((d) => setNews(d.results)).catch(() => setNews([]));
+    getAnimeNews(anime.id, controller.signal).then((d) => { if (!controller.signal.aborted) setNews(d.results); })
+      .catch(() => { if (!controller.signal.aborted) setNews([]); });
+    return () => controller.abort();
   }, [anime.id]);
-  useEffect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector("dialog[open]")) onClose(); };
-    window.addEventListener("keydown", onKey);
-    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
-  }, [onClose]);
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current!;
+    const previous = document.activeElement;
+    dialog.showModal();
+    closeRef.current?.focus({ preventScroll: true });
+    return () => {
+      dialog.close();
+      const target = previous instanceof HTMLElement && previous !== document.body && previous.isConnected
+        ? previous : document.getElementById("catalog-search");
+      target?.focus({ preventScroll: true });
+    };
+  }, []);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center lg:items-center lg:p-6">
-      <motion.button aria-label="Cerrar" onClick={onClose} className="absolute inset-0 bg-black/70 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
+    <dialog ref={dialogRef} aria-label={title}
+      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none items-end justify-center overflow-hidden bg-transparent p-0 text-foreground open:flex backdrop:bg-overlay/75 lg:items-center lg:p-6"
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      onClick={(event) => { if (event.currentTarget === event.target) onClose(); }}>
       <motion.div
-        role="dialog" aria-modal="true" aria-label={title}
         initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }}
         transition={{ type: "spring", stiffness: 380, damping: 38 }}
         drag="y" dragListener={false} dragControls={dragControls}
@@ -201,7 +225,7 @@ function AnimeSheet({ anime, onClose }: { anime: Anime; onClose: () => void }) {
       >
         {/* Asa para deslizar y cerrar (solo móvil); el resto de la hoja hace scroll normal */}
         <div onPointerDown={(e) => dragControls.start(e)} className="sticky top-0 z-10 flex h-7 touch-none justify-center pt-2.5 lg:hidden"><span className="h-1.5 w-12 rounded-full bg-white/30" /></div>
-        <button onClick={onClose} aria-label="Cerrar" className="absolute right-3 top-3 z-20 grid size-9 place-items-center rounded-full border border-white/15 bg-ink/80 text-foreground backdrop-blur">
+        <button ref={closeRef} type="button" onClick={onClose} aria-label="Cerrar" className="absolute right-3 top-3 z-20 grid size-11 place-items-center rounded-xl border border-line-strong bg-panel text-foreground hover:bg-panel-2">
           <RiCloseLine className="size-5" />
         </button>
         {anime.bannerImage && <img src={anime.bannerImage} alt="" className="-mt-7 h-36 w-full object-cover opacity-60 lg:mt-0" />}
@@ -209,7 +233,7 @@ function AnimeSheet({ anime, onClose }: { anime: Anime; onClose: () => void }) {
           <div className="flex gap-4">
             <AnimeCover anime={anime} className={`${anime.bannerImage ? "-mt-12" : "mt-4"} relative h-32 w-22 border-2 border-line-strong shadow-xl sm:h-40 sm:w-28`} />
             <div className="min-w-0 pt-3">
-              <h2 className="font-display text-xl font-semibold leading-tight">{title}</h2>
+              <h2 className="font-display text-3xl font-bold leading-none">{title}</h2>
               <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
                 <span>{anime.format || "—"}</span><span>{anime.episodes || "?"} ep.</span><span>{anime.seasonYear || "—"}</span>
                 {anime.averageScore ? <span className="flex items-center gap-1 text-amber"><RiStarFill /> {(anime.averageScore / 10).toFixed(1)}</span> : null}
@@ -217,23 +241,23 @@ function AnimeSheet({ anime, onClose }: { anime: Anime; onClose: () => void }) {
             </div>
           </div>
           <div className="mt-4 flex flex-wrap gap-1.5">
-            {anime.genres?.map((g) => <span key={g} className="rounded-lg border border-line-strong bg-violet-deep px-2.5 py-1 text-xs text-violet-soft">{g}</span>)}
+            {anime.genres?.map((g) => <span key={g} className="rounded-lg border border-line-strong bg-accent-deep px-2.5 py-1 text-xs text-accent-soft">{g}</span>)}
           </div>
-          <p className="mt-4 text-sm leading-relaxed text-muted">{(anime.description || "Sin descripción disponible.").replace(/<[^>]*>/g, " ").slice(0, 700)}</p>
+          <div className="mt-5 grid gap-2 sm:grid-cols-2">
+            <Link to="/generator" state={{ anime }} className="action-primary">
+              <RiSparkling2Fill aria-hidden="true" className="size-5" /> Crear guion con este anime
+            </Link>
+            <Link to={`/scenes?anime=${anime.id}`} state={{ anime }} className="action-secondary">
+              <RiFilmLine aria-hidden="true" className="size-5" /> Ver escenas y clips
+            </Link>
+          </div>
+          <p className="mt-5 text-sm leading-relaxed text-muted">{(anime.description || "Sin descripción disponible.").replace(/<[^>]*>/g, " ").slice(0, 700)}</p>
           {anime.characters?.edges?.length ? (
-            <p className="mt-3 text-xs text-muted"><b className="text-foreground">Personajes:</b> {anime.characters.edges.map((e) => e.node.name.full).join(", ")}</p>
+            <p className="mt-3 text-xs text-muted"><b className="text-foreground">Personajes</b> {anime.characters.edges.map((e) => e.node.name.full).join(", ")}</p>
           ) : null}
-          <Link to="/generator" state={{ anime }} className="mt-5 block">
-            <ShimmerButton background="linear-gradient(100deg,#8b5cf6,#6247d6)" className="h-12 w-full gap-2 text-[15px] font-semibold">
-              <RiSparkling2Fill className="size-5" /> Crear guion con este anime
-            </ShimmerButton>
-          </Link>
-          <Link to={`/scenes?anime=${anime.id}`} state={{ anime }} className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-line-strong text-[15px] font-semibold text-foreground active:bg-panel-2">
-            <RiFilmLine className="size-5" /> Ver escenas y clips
-          </Link>
 
           <section className="mt-6 border-t border-line pt-5">
-            <h3 className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] text-violet-soft"><RiNewspaperLine className="size-4" /> NOTICIAS DE ESTE ANIME</h3>
+            <h3 className="flex items-center gap-2 font-display text-2xl font-semibold"><RiNewspaperLine aria-hidden="true" className="size-4 text-accent-soft" /> Noticias de este anime</h3>
             {news === null ? (
               <div className="mt-3 grid gap-2">{[0, 1].map((i) => <div key={i} className="h-24 animate-pulse rounded-2xl bg-panel" />)}</div>
             ) : news.length ? (
@@ -249,6 +273,6 @@ function AnimeSheet({ anime, onClose }: { anime: Anime; onClose: () => void }) {
           <LiveChartPanel anime={anime} key={anime.id} />
         </div>
       </motion.div>
-    </div>
+    </dialog>
   );
 }

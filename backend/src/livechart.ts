@@ -1,4 +1,4 @@
-import { load } from "cheerio";
+import { DomUtils, parseDocument } from "htmlparser2";
 import { z } from "zod";
 import { memo, queryAniList } from "./anilist.js";
 
@@ -46,13 +46,12 @@ export function imageUrl(value?: string | null): string | undefined {
 }
 
 export function searchCandidates(html: string, titles: string[]): number[] {
-  const $ = load(html);
+  const nodes = DomUtils.findAll((node) => Object.hasOwn(node.attribs, "data-anime-item-id"), parseDocument(html).children);
   const wanted = titles.map(normalize);
-  return [...new Set($("[data-anime-item-id]").toArray().map((node) => {
-    const item = $(node);
-    const exact = [item.attr("data-anime-item-romanized-native-title"), item.attr("data-anime-item-english-title")]
+  return [...new Set(nodes.map(({ attribs }) => {
+    const exact = [attribs["data-anime-item-romanized-native-title"], attribs["data-anime-item-english-title"]]
       .some((title) => title && wanted.includes(normalize(title)));
-    return { id: Number(item.attr("data-anime-item-id")), exact };
+    return { id: Number(attribs["data-anime-item-id"]), exact };
   }).filter((item) => Number.isSafeInteger(item.id) && item.id > 0)
     .sort((a, b) => Number(b.exact) - Number(a.exact)).map((item) => item.id))].slice(0, 4);
 }
@@ -67,18 +66,18 @@ export function matchesIdentity(entry: Entry, anime: AnimeIdentity): boolean {
 }
 
 export function galleryImages(html: string, animeId: number): LiveChartImage[] {
-  const $ = load(html);
+  const nodes = DomUtils.findAll((node) => Object.hasOwn(node.attribs, "data-anime-visual-id"), parseDocument(html).children);
   const images = new Map<string, LiveChartImage>();
-  $("[data-anime-visual-id]").each((_, node) => {
-    const item = $(node);
-    if (Number(item.attr("data-anime-visual-anime-id")) !== animeId) return;
-    const id = item.attr("data-anime-visual-id") || "";
-    const url = imageUrl(item.attr("data-anime-visual-url"));
-    if (!/^\d+$/.test(id) || !url) return;
-    images.set(id, { id, url, label: (item.attr("data-anime-visual-label") || "Visual promocional").slice(0, 240),
-      thumbnail: imageUrl(item.find("img").attr("src")) || url,
-      copyright: (item.attr("data-anime-visual-copyright-notices") || "").slice(0, 500) });
-  });
+  for (const { attribs, children } of nodes) {
+    if (Number(attribs["data-anime-visual-anime-id"]) !== animeId) continue;
+    const id = attribs["data-anime-visual-id"];
+    const url = imageUrl(attribs["data-anime-visual-url"]);
+    if (!/^\d+$/.test(id) || !url) continue;
+    const thumbnail = DomUtils.findOne((node) => node.name === "img", children)?.attribs.src;
+    images.set(id, { id, url, label: (attribs["data-anime-visual-label"] || "Visual promocional").slice(0, 240),
+      thumbnail: imageUrl(thumbnail) || url,
+      copyright: (attribs["data-anime-visual-copyright-notices"] || "").slice(0, 500) });
+  }
   return [...images.values()].slice(0, 48);
 }
 

@@ -1,85 +1,80 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
 @custom-variant dark (&:is(.dark *));
 
-/* Paleta de AnimeTok (oscura, acento violeta/cian). Se usa como bg-ink, text-violet-soft, border-line, etc. */
+/* La interfaz enmarca el arte de cada serie con tintas cálidas y un acento de acción. */
 @theme {
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
 
-  --color-ink: #090b12;
-  --color-panel: #111521;
-  --color-panel-2: #161b2a;
-  --color-line: #242b3b;
-  --color-line-strong: #343c50;
-  --color-muted: #8a93a8;
-  --color-subtle: #5f6880;
-  --color-violet: #8b5cf6;
-  --color-violet-soft: #c4b5fd;
-  --color-violet-deep: #2a2142;
-  --color-cyan: #22d3ee;
-  --color-mint: #34d399;
-  --color-amber: #f6c96d;
+  --color-ink: #151210;
+  --color-panel: #201b18;
+  --color-panel-2: #2b241f;
+  --color-line: #3f332c;
+  --color-line-strong: #80695a;
+  --color-muted: #cdbdb1;
+  --color-subtle: #b7a294;
+  --color-accent: #ffad85;
+  --color-accent-soft: #ffbda2;
+  --color-accent-deep: #44281f;
+  --color-cyan: #9bd3dd;
+  --color-mint: #91d1ac;
+  --color-amber: #f3cc7e;
   --color-danger: #ffb4c0;
-  --color-overlay: #090b12;
-  --color-on-accent: #ffffff;
-  --color-success: #8ce5bf;
-  --color-success-surface: #18302a;
-  --color-warning: #ffcf8a;
-  --color-warning-surface: #3a2a17;
-  --color-warning-line: #5c4520;
+  --color-overlay: #17110e;
+  --color-cinema-accent: #ffad85;
+  --color-on-accent: #31170d;
+  --color-success: #a1d9b5;
+  --color-success-surface: #213728;
+  --color-warning: #fbd590;
+  --color-warning-surface: #3c2d1d;
+  --color-warning-line: #765632;
   --color-danger-surface: #321c28;
   --color-danger-line: #743b49;
-  --color-info-surface: #15303b;
-  --color-hero-start: #1c1930;
-  --color-hero-mid: #17172b;
-  --color-hero-end: #111a29;
+  --color-info-surface: #1e3437;
 }
 
 /* Variables que esperan los componentes de shadcn / Magic UI / Aceternity */
 :root {
   --background: var(--color-ink);
-  --foreground: #e9eaf2;
+  --foreground: #fff3ea;
   --card: var(--color-panel);
   --card-foreground: var(--foreground);
-  --primary: var(--color-violet);
-  --primary-foreground: #ffffff;
+  --primary: var(--color-accent);
+  --primary-foreground: var(--color-on-accent);
   --muted: var(--color-panel-2);
   --muted-foreground: var(--color-muted);
   --border: var(--color-line);
   --input: var(--color-line);
-  --ring: var(--color-violet);
+  --ring: var(--color-accent);
   --radius: 0.875rem;
 }
 
 :root[data-theme="light"] {
-  --color-ink: #f5f5fa;
-  --color-panel: #ffffff;
-  --color-panel-2: #eceef5;
-  --color-line: #dadde8;
-  --color-line-strong: #bbc1d2;
-  --color-muted: #525e75;
-  --color-subtle: #626d82;
-  --color-violet: #7046cf;
-  --color-violet-soft: #6034b9;
-  --color-violet-deep: #eee7fb;
-  --color-cyan: #0e7490;
-  --color-mint: #087450;
-  --color-amber: #805500;
+  --color-ink: #f8f3eb;
+  --color-panel: #fffbf5;
+  --color-panel-2: #f1e7db;
+  --color-line: #e0d2c4;
+  --color-line-strong: #a08777;
+  --color-muted: #665348;
+  --color-subtle: #745e50;
+  --color-accent: #a93821;
+  --color-accent-soft: #97331f;
+  --color-accent-deep: #f6ded4;
+  --color-on-accent: #fff7ee;
+  --color-cyan: #276575;
+  --color-mint: #2a7246;
+  --color-amber: #7b4e15;
   --color-danger: #a02649;
-  --color-success: #086647;
-  --color-success-surface: #e5f4ec;
-  --color-warning: #80501a;
-  --color-warning-surface: #fff2dd;
-  --color-warning-line: #d6b477;
+  --color-success: #24623b;
+  --color-success-surface: #e5f1e5;
+  --color-warning: #744416;
+  --color-warning-surface: #fbebd3;
+  --color-warning-line: #d0af7e;
   --color-danger-surface: #fff0f3;
   --color-danger-line: #e8b7c4;
-  --color-info-surface: #e0f2f8;
-  --color-hero-start: #ede5fa;
-  --color-hero-mid: #f0edf8;
-  --color-hero-end: #e5f0f6;
-  --foreground: #22283a;
+  --color-info-surface: #e3eff0;
+  --foreground: #251b16;
 }
 
 @theme inline {
@@ -151,13 +146,16 @@
   }
   body {
     @apply min-w-[320px] bg-ink font-sans text-foreground antialiased;
-    background-image: radial-gradient(ellipse at 80% -10%, var(--color-violet-deep) 0, transparent 45%);
-    background-attachment: fixed;
+  }
+  body:has(dialog[open]) { overflow: hidden; }
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
   }
   :where(.grid) > * { min-width: 0; }
   fieldset { min-inline-size: 0; }
   :where(button, a, input, select, textarea, summary):focus-visible {
-    outline: 2px solid var(--color-violet-soft);
+    outline: 2px solid var(--color-accent-soft);
     outline-offset: 3px;
   }
   :where(button, a) { touch-action: manipulation; }
@@ -187,12 +185,12 @@
   }
   select {
     appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a78bfa' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23967460' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 14px center;
   }
   select optgroup {
-    color: var(--color-violet-soft);
+    color: var(--color-accent-soft);
     background: var(--color-panel);
   }
   select option {
@@ -205,18 +203,18 @@
 .skip-link {
   position: fixed; left: 1rem; top: 1rem; z-index: 80;
   transform: translateY(-200%); border-radius: .75rem;
-  padding: .75rem 1rem; background: var(--color-violet); color: white;
+  padding: .75rem 1rem; background: var(--color-accent); color: var(--color-on-accent);
 }
 .skip-link:focus { transform: translateY(0); }
 .cover-tool {
   display: inline-flex; min-width: 2.75rem; min-height: 2.75rem;
   align-items: center; justify-content: center; border-radius: .75rem;
-  border: 1px solid var(--color-line-strong); color: var(--color-violet-soft);
+  border: 1px solid var(--color-line-strong); color: var(--color-accent-soft);
 }
-.cover-tool:hover { background: var(--color-violet-deep); }
+.cover-tool:hover { background: var(--color-accent-deep); }
 .cover-tool:disabled { opacity: .45; cursor: default; }
 .cover-tool.on-media { color: white; border-color: rgb(255 255 255 / .3); }
-.cover-tool.on-media:hover { background: #7046cf; }
+.cover-tool.on-media:hover { background: var(--color-overlay); }
 .cover-dialog {
   position: fixed; inset: 0; margin: auto; padding: 1rem;
   width: 100%; height: 100%; max-width: none; max-height: none;
@@ -263,9 +261,9 @@
     display: none;
   }
 }
-@utility text-gradient {
-  background: linear-gradient(90deg, var(--color-violet-soft), var(--color-cyan));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+@utility action-primary {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent/90 disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility action-secondary {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line-strong bg-panel px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-panel-2 disabled:cursor-not-allowed disabled:opacity-50;
 }

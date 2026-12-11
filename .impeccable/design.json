@@ -1,0 +1,470 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T19:24:51.309Z",
+  "title": "Design System: AnimeTok AI",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "neutral",
+        "displayName": "Fondo general · oscuro",
+        "canonical": "#151210",
+        "tonalRamp": ["oklch(15% 0.002 56.0)", "oklch(26% 0.003 56.0)", "oklch(38% 0.005 56.0)", "oklch(49% 0.006 56.0)", "oklch(61% 0.006 56.0)", "oklch(72% 0.005 56.0)", "oklch(84% 0.004 56.0)", "oklch(95% 0.002 56.0)"]
+      },
+      "ink-light": {
+        "role": "neutral",
+        "displayName": "Fondo general · claro",
+        "canonical": "#f8f3eb",
+        "tonalRamp": ["oklch(15% 0.003 79.8)", "oklch(26% 0.006 79.8)", "oklch(38% 0.010 79.8)", "oklch(49% 0.012 79.8)", "oklch(61% 0.012 79.8)", "oklch(72% 0.010 79.8)", "oklch(84% 0.007 79.8)", "oklch(95% 0.003 79.8)"]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel · oscuro",
+        "canonical": "#201b18",
+        "tonalRamp": ["oklch(15% 0.003 53.0)", "oklch(26% 0.005 53.0)", "oklch(38% 0.008 53.0)", "oklch(49% 0.010 53.0)", "oklch(61% 0.010 53.0)", "oklch(72% 0.008 53.0)", "oklch(84% 0.006 53.0)", "oklch(95% 0.002 53.0)"]
+      },
+      "panel-light": {
+        "role": "neutral",
+        "displayName": "Panel · claro",
+        "canonical": "#fffbf5",
+        "tonalRamp": ["oklch(15% 0.002 78.3)", "oklch(26% 0.005 78.3)", "oklch(38% 0.007 78.3)", "oklch(49% 0.009 78.3)", "oklch(61% 0.009 78.3)", "oklch(72% 0.008 78.3)", "oklch(84% 0.005 78.3)", "oklch(95% 0.002 78.3)"]
+      },
+      "panel-2": {
+        "role": "neutral",
+        "displayName": "Superficie tonal · oscuro",
+        "canonical": "#2b241f",
+        "tonalRamp": ["oklch(15% 0.004 57.6)", "oklch(26% 0.008 57.6)", "oklch(38% 0.011 57.6)", "oklch(49% 0.014 57.6)", "oklch(61% 0.014 57.6)", "oklch(72% 0.012 57.6)", "oklch(84% 0.008 57.6)", "oklch(95% 0.003 57.6)"]
+      },
+      "panel-2-light": {
+        "role": "neutral",
+        "displayName": "Superficie tonal · claro",
+        "canonical": "#f1e7db",
+        "tonalRamp": ["oklch(15% 0.005 72.6)", "oklch(26% 0.010 72.6)", "oklch(38% 0.016 72.6)", "oklch(49% 0.019 72.6)", "oklch(61% 0.019 72.6)", "oklch(72% 0.016 72.6)", "oklch(84% 0.011 72.6)", "oklch(95% 0.005 72.6)"]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Separador · oscuro",
+        "canonical": "#3f332c",
+        "tonalRamp": ["oklch(15% 0.006 52.0)", "oklch(26% 0.011 52.0)", "oklch(38% 0.017 52.0)", "oklch(49% 0.021 52.0)", "oklch(61% 0.021 52.0)", "oklch(72% 0.018 52.0)", "oklch(84% 0.012 52.0)", "oklch(95% 0.005 52.0)"]
+      },
+      "line-light": {
+        "role": "neutral",
+        "displayName": "Separador · claro",
+        "canonical": "#e0d2c4",
+        "tonalRamp": ["oklch(15% 0.007 67.5)", "oklch(26% 0.013 67.5)", "oklch(38% 0.020 67.5)", "oklch(49% 0.025 67.5)", "oklch(61% 0.025 67.5)", "oklch(72% 0.021 67.5)", "oklch(84% 0.014 67.5)", "oklch(95% 0.006 67.5)"]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Borde de control · oscuro",
+        "canonical": "#80695a",
+        "tonalRamp": ["oklch(15% 0.010 54.9)", "oklch(26% 0.020 54.9)", "oklch(38% 0.030 54.9)", "oklch(49% 0.037 54.9)", "oklch(61% 0.037 54.9)", "oklch(72% 0.032 54.9)", "oklch(84% 0.021 54.9)", "oklch(95% 0.009 54.9)"]
+      },
+      "line-strong-light": {
+        "role": "neutral",
+        "displayName": "Borde de control · claro",
+        "canonical": "#a08777",
+        "tonalRamp": ["oklch(15% 0.010 54.5)", "oklch(26% 0.021 54.5)", "oklch(38% 0.031 54.5)", "oklch(49% 0.038 54.5)", "oklch(61% 0.038 54.5)", "oklch(72% 0.033 54.5)", "oklch(84% 0.022 54.5)", "oklch(95% 0.010 54.5)"]
+      },
+      "foreground": {
+        "role": "neutral",
+        "displayName": "Texto principal · oscuro",
+        "canonical": "#fff3ea",
+        "tonalRamp": ["oklch(15% 0.005 59.5)", "oklch(26% 0.010 59.5)", "oklch(38% 0.014 59.5)", "oklch(49% 0.018 59.5)", "oklch(61% 0.018 59.5)", "oklch(72% 0.015 59.5)", "oklch(84% 0.010 59.5)", "oklch(95% 0.004 59.5)"]
+      },
+      "foreground-light": {
+        "role": "neutral",
+        "displayName": "Texto principal · claro",
+        "canonical": "#251b16",
+        "tonalRamp": ["oklch(15% 0.005 47.9)", "oklch(26% 0.010 47.9)", "oklch(38% 0.015 47.9)", "oklch(49% 0.019 47.9)", "oklch(61% 0.019 47.9)", "oklch(72% 0.016 47.9)", "oklch(84% 0.011 47.9)", "oklch(95% 0.005 47.9)"]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Texto secundario · oscuro",
+        "canonical": "#cdbdb1",
+        "tonalRamp": ["oklch(15% 0.007 59.3)", "oklch(26% 0.013 59.3)", "oklch(38% 0.020 59.3)", "oklch(49% 0.025 59.3)", "oklch(61% 0.025 59.3)", "oklch(72% 0.021 59.3)", "oklch(84% 0.014 59.3)", "oklch(95% 0.006 59.3)"]
+      },
+      "muted-light": {
+        "role": "neutral",
+        "displayName": "Texto secundario · claro",
+        "canonical": "#665348",
+        "tonalRamp": ["oklch(15% 0.008 51.7)", "oklch(26% 0.017 51.7)", "oklch(38% 0.025 51.7)", "oklch(49% 0.031 51.7)", "oklch(61% 0.031 51.7)", "oklch(72% 0.026 51.7)", "oklch(84% 0.018 51.7)", "oklch(95% 0.008 51.7)"]
+      },
+      "subtle": {
+        "role": "neutral",
+        "displayName": "Metadatos · oscuro",
+        "canonical": "#b7a294",
+        "tonalRamp": ["oklch(15% 0.009 55.8)", "oklch(26% 0.017 55.8)", "oklch(38% 0.025 55.8)", "oklch(49% 0.032 55.8)", "oklch(61% 0.032 55.8)", "oklch(72% 0.027 55.8)", "oklch(84% 0.018 55.8)", "oklch(95% 0.008 55.8)"]
+      },
+      "subtle-light": {
+        "role": "neutral",
+        "displayName": "Metadatos · claro",
+        "canonical": "#745e50",
+        "tonalRamp": ["oklch(15% 0.010 54.2)", "oklch(26% 0.019 54.2)", "oklch(38% 0.029 54.2)", "oklch(49% 0.036 54.2)", "oklch(61% 0.036 54.2)", "oklch(72% 0.031 54.2)", "oklch(84% 0.021 54.2)", "oklch(95% 0.009 54.2)"]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Acento de acción · oscuro",
+        "canonical": "#ffad85",
+        "tonalRamp": ["oklch(15% 0.030 46.7)", "oklch(26% 0.060 46.7)", "oklch(38% 0.089 46.7)", "oklch(49% 0.111 46.7)", "oklch(61% 0.111 46.7)", "oklch(72% 0.094 46.7)", "oklch(84% 0.063 46.7)", "oklch(95% 0.027 46.7)"]
+      },
+      "accent-light": {
+        "role": "primary",
+        "displayName": "Acento de acción · claro",
+        "canonical": "#a93821",
+        "tonalRamp": ["oklch(15% 0.035 33.3)", "oklch(26% 0.070 33.3)", "oklch(38% 0.115 33.3)", "oklch(49% 0.153 33.3)", "oklch(61% 0.153 33.3)", "oklch(72% 0.130 33.3)", "oklch(84% 0.083 33.3)", "oklch(95% 0.027 33.3)"]
+      },
+      "accent-soft": {
+        "role": "primary",
+        "displayName": "Acento de enlace y foco · oscuro",
+        "canonical": "#ffbda2",
+        "tonalRamp": ["oklch(15% 0.023 43.2)", "oklch(26% 0.046 43.2)", "oklch(38% 0.068 43.2)", "oklch(49% 0.085 43.2)", "oklch(61% 0.085 43.2)", "oklch(72% 0.072 43.2)", "oklch(84% 0.048 43.2)", "oklch(95% 0.021 43.2)"]
+      },
+      "accent-soft-light": {
+        "role": "primary",
+        "displayName": "Acento de enlace y foco · claro",
+        "canonical": "#97331f",
+        "tonalRamp": ["oklch(15% 0.035 33.2)", "oklch(26% 0.070 33.2)", "oklch(38% 0.110 33.2)", "oklch(49% 0.138 33.2)", "oklch(61% 0.138 33.2)", "oklch(72% 0.117 33.2)", "oklch(84% 0.079 33.2)", "oklch(95% 0.027 33.2)"]
+      },
+      "accent-deep": {
+        "role": "primary",
+        "displayName": "Fondo de selección · oscuro",
+        "canonical": "#44281f",
+        "tonalRamp": ["oklch(15% 0.012 38.6)", "oklch(26% 0.024 38.6)", "oklch(38% 0.036 38.6)", "oklch(49% 0.045 38.6)", "oklch(61% 0.045 38.6)", "oklch(72% 0.039 38.6)", "oklch(84% 0.026 38.6)", "oklch(95% 0.011 38.6)"]
+      },
+      "accent-deep-light": {
+        "role": "primary",
+        "displayName": "Fondo de selección · claro",
+        "canonical": "#f6ded4",
+        "tonalRamp": ["oklch(15% 0.008 44.0)", "oklch(26% 0.016 44.0)", "oklch(38% 0.024 44.0)", "oklch(49% 0.030 44.0)", "oklch(61% 0.030 44.0)", "oklch(72% 0.025 44.0)", "oklch(84% 0.017 44.0)", "oklch(95% 0.007 44.0)"]
+      },
+      "on-accent": {
+        "role": "primary",
+        "displayName": "Texto sobre el acento · oscuro",
+        "canonical": "#31170d",
+        "tonalRamp": ["oklch(15% 0.012 41.4)", "oklch(26% 0.025 41.4)", "oklch(38% 0.037 41.4)", "oklch(49% 0.046 41.4)", "oklch(61% 0.046 41.4)", "oklch(72% 0.039 41.4)", "oklch(84% 0.026 41.4)", "oklch(95% 0.011 41.4)"]
+      },
+      "on-accent-light": {
+        "role": "primary",
+        "displayName": "Texto sobre el acento · claro",
+        "canonical": "#fff7ee",
+        "tonalRamp": ["oklch(15% 0.004 70.9)", "oklch(26% 0.008 70.9)", "oklch(38% 0.012 70.9)", "oklch(49% 0.015 70.9)", "oklch(61% 0.015 70.9)", "oklch(72% 0.012 70.9)", "oklch(84% 0.008 70.9)", "oklch(95% 0.004 70.9)"]
+      },
+      "overlay": {
+        "role": "neutral",
+        "displayName": "Base cinematográfica",
+        "canonical": "#17110e",
+        "tonalRamp": ["oklch(15% 0.003 48.1)", "oklch(26% 0.006 48.1)", "oklch(38% 0.009 48.1)", "oklch(49% 0.012 48.1)", "oklch(61% 0.012 48.1)", "oklch(72% 0.010 48.1)", "oklch(84% 0.007 48.1)", "oklch(95% 0.003 48.1)"]
+      },
+      "cinema-accent": {
+        "role": "primary",
+        "displayName": "Acento cinematográfico",
+        "canonical": "#ffad85",
+        "tonalRamp": ["oklch(15% 0.030 46.7)", "oklch(26% 0.060 46.7)", "oklch(38% 0.089 46.7)", "oklch(49% 0.111 46.7)", "oklch(61% 0.111 46.7)", "oklch(72% 0.094 46.7)", "oklch(84% 0.063 46.7)", "oklch(95% 0.027 46.7)"]
+      },
+      "media-white": {
+        "role": "neutral",
+        "displayName": "Blanco sobre imagen",
+        "canonical": "#ffffff",
+        "tonalRamp": ["oklch(15% 0.000 0)", "oklch(26% 0.000 0)", "oklch(38% 0.000 0)", "oklch(49% 0.000 0)", "oklch(61% 0.000 0)", "oklch(72% 0.000 0)", "oklch(84% 0.000 0)", "oklch(95% 0.000 0)"]
+      },
+      "mint": {
+        "role": "semantic",
+        "displayName": "Verde de confirmación · oscuro",
+        "canonical": "#91d1ac",
+        "tonalRamp": ["oklch(15% 0.023 158.5)", "oklch(26% 0.045 158.5)", "oklch(38% 0.067 158.5)", "oklch(49% 0.084 158.5)", "oklch(61% 0.084 158.5)", "oklch(72% 0.071 158.5)", "oklch(84% 0.048 158.5)", "oklch(95% 0.021 158.5)"]
+      },
+      "mint-light": {
+        "role": "semantic",
+        "displayName": "Verde de confirmación · claro",
+        "canonical": "#2a7246",
+        "tonalRamp": ["oklch(15% 0.027 153.5)", "oklch(26% 0.054 153.5)", "oklch(38% 0.081 153.5)", "oklch(49% 0.101 153.5)", "oklch(61% 0.101 153.5)", "oklch(72% 0.086 153.5)", "oklch(84% 0.057 153.5)", "oklch(95% 0.025 153.5)"]
+      },
+      "amber": {
+        "role": "semantic",
+        "displayName": "Ámbar de puntuación · oscuro",
+        "canonical": "#f3cc7e",
+        "tonalRamp": ["oklch(15% 0.029 83.7)", "oklch(26% 0.057 83.7)", "oklch(38% 0.085 83.7)", "oklch(49% 0.106 83.7)", "oklch(61% 0.106 83.7)", "oklch(72% 0.090 83.7)", "oklch(84% 0.061 83.7)", "oklch(95% 0.027 83.7)"]
+      },
+      "amber-light": {
+        "role": "semantic",
+        "displayName": "Ámbar de puntuación · claro",
+        "canonical": "#7b4e15",
+        "tonalRamp": ["oklch(15% 0.025 67.4)", "oklch(26% 0.050 67.4)", "oklch(38% 0.074 67.4)", "oklch(49% 0.092 67.4)", "oklch(61% 0.092 67.4)", "oklch(72% 0.078 67.4)", "oklch(84% 0.052 67.4)", "oklch(95% 0.023 67.4)"]
+      },
+      "success": {
+        "role": "semantic",
+        "displayName": "Texto de éxito · oscuro",
+        "canonical": "#a1d9b5",
+        "tonalRamp": ["oklch(15% 0.021 156.2)", "oklch(26% 0.041 156.2)", "oklch(38% 0.061 156.2)", "oklch(49% 0.077 156.2)", "oklch(61% 0.077 156.2)", "oklch(72% 0.065 156.2)", "oklch(84% 0.044 156.2)", "oklch(95% 0.019 156.2)"]
+      },
+      "success-light": {
+        "role": "semantic",
+        "displayName": "Texto de éxito · claro",
+        "canonical": "#24623b",
+        "tonalRamp": ["oklch(15% 0.024 153.0)", "oklch(26% 0.049 153.0)", "oklch(38% 0.072 153.0)", "oklch(49% 0.090 153.0)", "oklch(61% 0.090 153.0)", "oklch(72% 0.077 153.0)", "oklch(84% 0.052 153.0)", "oklch(95% 0.023 153.0)"]
+      },
+      "success-surface": {
+        "role": "semantic",
+        "displayName": "Fondo de éxito · oscuro",
+        "canonical": "#213728",
+        "tonalRamp": ["oklch(15% 0.010 153.8)", "oklch(26% 0.021 153.8)", "oklch(38% 0.031 153.8)", "oklch(49% 0.039 153.8)", "oklch(61% 0.039 153.8)", "oklch(72% 0.033 153.8)", "oklch(84% 0.022 153.8)", "oklch(95% 0.010 153.8)"]
+      },
+      "success-surface-light": {
+        "role": "semantic",
+        "displayName": "Fondo de éxito · claro",
+        "canonical": "#e5f1e5",
+        "tonalRamp": ["oklch(15% 0.006 145.4)", "oklch(26% 0.011 145.4)", "oklch(38% 0.016 145.4)", "oklch(49% 0.020 145.4)", "oklch(61% 0.020 145.4)", "oklch(72% 0.017 145.4)", "oklch(84% 0.012 145.4)", "oklch(95% 0.005 145.4)"]
+      },
+      "warning": {
+        "role": "semantic",
+        "displayName": "Texto de aviso · oscuro",
+        "canonical": "#fbd590",
+        "tonalRamp": ["oklch(15% 0.026 81.8)", "oklch(26% 0.052 81.8)", "oklch(38% 0.077 81.8)", "oklch(49% 0.097 81.8)", "oklch(61% 0.097 81.8)", "oklch(72% 0.082 81.8)", "oklch(84% 0.055 81.8)", "oklch(95% 0.024 81.8)"]
+      },
+      "warning-light": {
+        "role": "semantic",
+        "displayName": "Texto de aviso · claro",
+        "canonical": "#744416",
+        "tonalRamp": ["oklch(15% 0.024 60.1)", "oklch(26% 0.048 60.1)", "oklch(38% 0.071 60.1)", "oklch(49% 0.088 60.1)", "oklch(61% 0.088 60.1)", "oklch(72% 0.075 60.1)", "oklch(84% 0.050 60.1)", "oklch(95% 0.022 60.1)"]
+      },
+      "warning-surface": {
+        "role": "semantic",
+        "displayName": "Fondo de aviso · oscuro",
+        "canonical": "#3c2d1d",
+        "tonalRamp": ["oklch(15% 0.009 67.8)", "oklch(26% 0.019 67.8)", "oklch(38% 0.028 67.8)", "oklch(49% 0.034 67.8)", "oklch(61% 0.034 67.8)", "oklch(72% 0.029 67.8)", "oklch(84% 0.020 67.8)", "oklch(95% 0.009 67.8)"]
+      },
+      "warning-surface-light": {
+        "role": "semantic",
+        "displayName": "Fondo de aviso · claro",
+        "canonical": "#fbebd3",
+        "tonalRamp": ["oklch(15% 0.010 78.1)", "oklch(26% 0.019 78.1)", "oklch(38% 0.029 78.1)", "oklch(49% 0.036 78.1)", "oklch(61% 0.036 78.1)", "oklch(72% 0.031 78.1)", "oklch(84% 0.021 78.1)", "oklch(95% 0.009 78.1)"]
+      },
+      "warning-line": {
+        "role": "semantic",
+        "displayName": "Borde de aviso · oscuro",
+        "canonical": "#765632",
+        "tonalRamp": ["oklch(15% 0.018 68.4)", "oklch(26% 0.036 68.4)", "oklch(38% 0.053 68.4)", "oklch(49% 0.067 68.4)", "oklch(61% 0.067 68.4)", "oklch(72% 0.057 68.4)", "oklch(84% 0.038 68.4)", "oklch(95% 0.017 68.4)"]
+      },
+      "warning-line-light": {
+        "role": "semantic",
+        "displayName": "Borde de aviso · claro",
+        "canonical": "#d0af7e",
+        "tonalRamp": ["oklch(15% 0.020 77.1)", "oklch(26% 0.041 77.1)", "oklch(38% 0.060 77.1)", "oklch(49% 0.075 77.1)", "oklch(61% 0.075 77.1)", "oklch(72% 0.064 77.1)", "oklch(84% 0.043 77.1)", "oklch(95% 0.019 77.1)"]
+      },
+      "danger": {
+        "role": "semantic",
+        "displayName": "Texto de error · oscuro",
+        "canonical": "#ffb4c0",
+        "tonalRamp": ["oklch(15% 0.024 8.6)", "oklch(26% 0.048 8.6)", "oklch(38% 0.071 8.6)", "oklch(49% 0.088 8.6)", "oklch(61% 0.088 8.6)", "oklch(72% 0.075 8.6)", "oklch(84% 0.050 8.6)", "oklch(95% 0.022 8.6)"]
+      },
+      "danger-light": {
+        "role": "semantic",
+        "displayName": "Texto de error · claro",
+        "canonical": "#a02649",
+        "tonalRamp": ["oklch(15% 0.035 9.0)", "oklch(26% 0.070 9.0)", "oklch(38% 0.115 9.0)", "oklch(49% 0.155 9.0)", "oklch(61% 0.158 9.0)", "oklch(72% 0.135 9.0)", "oklch(84% 0.083 9.0)", "oklch(95% 0.027 9.0)"]
+      },
+      "danger-surface": {
+        "role": "semantic",
+        "displayName": "Fondo de error · oscuro",
+        "canonical": "#321c28",
+        "tonalRamp": ["oklch(15% 0.011 346.3)", "oklch(26% 0.021 346.3)", "oklch(38% 0.032 346.3)", "oklch(49% 0.040 346.3)", "oklch(61% 0.040 346.3)", "oklch(72% 0.034 346.3)", "oklch(84% 0.023 346.3)", "oklch(95% 0.010 346.3)"]
+      },
+      "danger-surface-light": {
+        "role": "semantic",
+        "displayName": "Fondo de error · claro",
+        "canonical": "#fff0f3",
+        "tonalRamp": ["oklch(15% 0.004 3.6)", "oklch(26% 0.009 3.6)", "oklch(38% 0.013 3.6)", "oklch(49% 0.017 3.6)", "oklch(61% 0.017 3.6)", "oklch(72% 0.014 3.6)", "oklch(84% 0.009 3.6)", "oklch(95% 0.004 3.6)"]
+      },
+      "danger-line": {
+        "role": "semantic",
+        "displayName": "Borde de error · oscuro",
+        "canonical": "#743b49",
+        "tonalRamp": ["oklch(15% 0.022 5.4)", "oklch(26% 0.044 5.4)", "oklch(38% 0.065 5.4)", "oklch(49% 0.081 5.4)", "oklch(61% 0.081 5.4)", "oklch(72% 0.069 5.4)", "oklch(84% 0.046 5.4)", "oklch(95% 0.020 5.4)"]
+      },
+      "danger-line-light": {
+        "role": "semantic",
+        "displayName": "Borde de error · claro",
+        "canonical": "#e8b7c4",
+        "tonalRamp": ["oklch(15% 0.016 0.8)", "oklch(26% 0.032 0.8)", "oklch(38% 0.047 0.8)", "oklch(49% 0.059 0.8)", "oklch(61% 0.059 0.8)", "oklch(72% 0.050 0.8)", "oklch(84% 0.034 0.8)", "oklch(95% 0.015 0.8)"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Titular de portada",
+        "purpose": "Nombre de la serie destacada."
+      },
+      "headline": {
+        "displayName": "Título de página",
+        "purpose": "Encabezado de las rutas."
+      },
+      "title": {
+        "displayName": "Título de subsección",
+        "purpose": "Secciones de gancho, narración y preparación."
+      },
+      "body": {
+        "displayName": "Texto de lectura",
+        "purpose": "Descripciones y texto de apoyo."
+      },
+      "label": {
+        "displayName": "Etiqueta de acción",
+        "purpose": "Texto de botones y etiquetas de formulario."
+      },
+      "metadata": {
+        "displayName": "Metadatos",
+        "purpose": "Puntuaciones, año y recuentos."
+      }
+    },
+    "shadows": [
+      {
+        "name": "cover-dialog",
+        "value": "0 24px 100px rgb(3 5 12 / .65)",
+        "purpose": "Separación del visor de portadas cuando ocupa el primer plano."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control-transition",
+        "value": "180ms",
+        "purpose": "Duración base de botones y enlaces."
+      },
+      {
+        "name": "cover-hover-transition",
+        "value": "300ms",
+        "purpose": "Transición de escala de la carátula al pasar el puntero."
+      },
+      {
+        "name": "reduced-motion-duration",
+        "value": ".01ms",
+        "purpose": "Duración de animaciones y transiciones con movimiento reducido."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      },
+      {
+        "name": "2xl",
+        "value": "1536px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botón principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Acción principal con relleno de acento.",
+      "html": "<button class=\"ds-button-primary\" type=\"button\">Generar guion</button>",
+      "css": ".ds-button-primary { box-sizing: border-box; display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: .5rem; padding: .625rem 1rem; border: 0; border-radius: .75rem; background: var(--color-accent, #ffad85); color: var(--color-on-accent, #31170d); font-family: var(--font-sans, \"Instrument Sans Variable\", ui-sans-serif, system-ui, sans-serif); font-size: .875rem; font-weight: 600; line-height: 1.25rem; text-decoration: none; cursor: pointer; transition: background-color 180ms; }\n@media (hover: hover) { .ds-button-primary:hover:not(:disabled) { background: color-mix(in oklab, var(--color-accent, #ffad85) 90%, transparent); } }\n.ds-button-primary:active:not(:hover) { background: var(--color-accent, #ffad85); }\n.ds-button-primary:focus-visible { outline: 2px solid var(--color-accent-soft, #ffbda2); outline-offset: 3px; }\n.ds-button-primary:disabled { cursor: not-allowed; opacity: .5; }"
+    },
+    {
+      "name": "Botón secundario",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Acción complementaria sobre un panel con borde.",
+      "html": "<button class=\"ds-button-secondary\" type=\"button\">Abrir guion</button>",
+      "css": ".ds-button-secondary { box-sizing: border-box; display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: .5rem; padding: .625rem 1rem; border: 1px solid var(--color-line-strong, #80695a); border-radius: .75rem; background: var(--color-panel, #201b18); color: var(--foreground, #fff3ea); font-family: var(--font-sans, \"Instrument Sans Variable\", ui-sans-serif, system-ui, sans-serif); font-size: .875rem; font-weight: 600; line-height: 1.25rem; text-decoration: none; cursor: pointer; transition: background-color 180ms; }\n@media (hover: hover) { .ds-button-secondary:hover:not(:disabled) { background: var(--color-panel-2, #2b241f); } }\n.ds-button-secondary:active:not(:hover) { background: var(--color-panel, #201b18); }\n.ds-button-secondary:focus-visible { outline: 2px solid var(--color-accent-soft, #ffbda2); outline-offset: 3px; }\n.ds-button-secondary:disabled { cursor: not-allowed; opacity: .5; }"
+    },
+    {
+      "name": "Acceso a la ficha sobre arte",
+      "kind": "button",
+      "refersTo": "button-cover-primary",
+      "description": "Acción principal en la portada de Inicio.",
+      "html": "<span class=\"ds-cinema\"><a class=\"ds-button-cover-primary\" href=\"#ficha\">Ver ficha <svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" height=\"16\" width=\"16\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M16.0037 9.41421L7.39712 18.0208L5.98291 16.6066L14.5895 8H7.00373V6H18.0037V17H16.0037V9.41421Z\"></path></svg></a></span>",
+      "css": ".ds-button-cover-primary { box-sizing: border-box; display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: .375rem; padding: 0 .75rem; border: 0; border-radius: .75rem; background: var(--color-cinema-accent, #ffad85); color: var(--color-overlay, #17110e); font-family: var(--font-sans, \"Instrument Sans Variable\", ui-sans-serif, system-ui, sans-serif); font-size: .875rem; font-weight: 600; line-height: 1.25rem; text-decoration: none; cursor: pointer; transition: background-color 180ms; }\n@media (hover: hover) { .ds-button-cover-primary:hover { background: color-mix(in oklab, var(--color-cinema-accent, #ffad85) 90%, transparent); } }\n.ds-button-cover-primary:active:not(:hover) { background: var(--color-cinema-accent, #ffad85); }\n.ds-cinema { display: inline-flex; padding: .75rem; border-radius: 1rem; background: var(--color-overlay, #17110e); }\n.ds-button-cover-primary:focus-visible { outline: 2px solid white; outline-offset: 4px; }\n@media (min-width: 640px) { .ds-button-cover-primary { gap: .5rem; padding-inline: 1rem; } }"
+    },
+    {
+      "name": "Creación de guion sobre arte",
+      "kind": "button",
+      "refersTo": "button-cover-secondary",
+      "description": "Abre el generador con el anime de la portada.",
+      "html": "<span class=\"ds-cinema\"><a class=\"ds-button-cover-secondary\" href=\"#generador\"><svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" height=\"16\" width=\"16\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M15.1986 9.94447C14.7649 9.5337 14.4859 8.98613 14.4085 8.39384L14.0056 5.31138L11.275 6.79724C10.7503 7.08274 10.1433 7.17888 9.55608 7.06948L6.49998 6.50015L7.06931 9.55625C7.17871 10.1435 7.08257 10.7505 6.79707 11.2751L5.31121 14.0057L8.39367 14.4086C8.98596 14.4861 9.53353 14.7651 9.94431 15.1987L12.0821 17.4557L13.4178 14.6486C13.6745 14.1092 14.109 13.6747 14.6484 13.418L17.4555 12.0823L15.1986 9.94447ZM15.2238 15.5079L13.0111 20.1581C12.8687 20.4573 12.5107 20.5844 12.2115 20.442C12.1448 20.4103 12.0845 20.3665 12.0337 20.3129L8.49229 16.5741C8.39749 16.474 8.27113 16.4096 8.13445 16.3918L3.02816 15.7243C2.69958 15.6814 2.46804 15.3802 2.51099 15.0516C2.52056 14.9784 2.54359 14.9075 2.5789 14.8426L5.04031 10.3192C5.1062 10.1981 5.12839 10.058 5.10314 9.92253L4.16 4.85991C4.09931 4.53414 4.3142 4.22086 4.63997 4.16017C4.7126 4.14664 4.78711 4.14664 4.85974 4.16017L9.92237 5.10331C10.0579 5.12855 10.198 5.10637 10.319 5.04048L14.8424 2.57907C15.1335 2.42068 15.4979 2.52825 15.6562 2.81931C15.6916 2.88421 15.7146 2.95507 15.7241 3.02833L16.3916 8.13462C16.4095 8.2713 16.4739 8.39766 16.5739 8.49245L20.3127 12.0338C20.5533 12.2617 20.5636 12.6415 20.3357 12.8821C20.2849 12.9357 20.2246 12.9795 20.1579 13.0112L15.5078 15.224C15.3833 15.2832 15.283 15.3835 15.2238 15.5079ZM16.0206 17.435L17.4348 16.0208L21.6775 20.2634L20.2633 21.6776L16.0206 17.435Z\"></path></svg> Crear guion</a></span>",
+      "css": ".ds-button-cover-secondary { box-sizing: border-box; display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: .375rem; padding: 0 .75rem; border: 1px solid rgb(255 255 255 / .4); border-radius: .75rem; background: color-mix(in oklab, var(--color-overlay, #17110e) 80%, transparent); color: white; font-family: var(--font-sans, \"Instrument Sans Variable\", ui-sans-serif, system-ui, sans-serif); font-size: .875rem; font-weight: 600; line-height: 1.25rem; text-decoration: none; cursor: pointer; transition: background-color 180ms; }\n@media (hover: hover) { .ds-button-cover-secondary:hover { background: rgb(255 255 255 / .15); } }\n.ds-button-cover-secondary:active:not(:hover) { background: color-mix(in oklab, var(--color-overlay, #17110e) 80%, transparent); }\n.ds-cinema { display: inline-flex; padding: .75rem; border-radius: 1rem; background: var(--color-overlay, #17110e); }\n.ds-button-cover-secondary:focus-visible { outline: 2px solid white; outline-offset: 4px; }\n@media (min-width: 640px) { .ds-button-cover-secondary { gap: .5rem; padding-inline: 1rem; } }"
+    },
+    {
+      "name": "Búsqueda del catálogo",
+      "kind": "input",
+      "refersTo": "search-input",
+      "description": "Campo con lupa y borde visible.",
+      "html": "<label class=\"ds-search\"><svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" height=\"20\" width=\"20\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M18.031 16.6168L22.3137 20.8995L20.8995 22.3137L16.6168 18.031C15.0769 19.263 13.124 20 11 20C6.032 20 2 15.968 2 11C2 6.032 6.032 2 11 2C15.968 2 20 6.032 20 11C20 13.124 19.263 15.0769 18.031 16.6168ZM16.0247 15.8748C17.2475 14.6146 18 12.8956 18 11C18 7.1325 14.8675 4 11 4C7.1325 4 4 7.1325 4 11C4 14.8675 7.1325 18 11 18C12.8956 18 14.6146 17.2475 15.8748 16.0247L16.0247 15.8748Z\"></path></svg><input class=\"ds-search-input\" type=\"search\" aria-label=\"Buscar anime por título\" placeholder=\"Título del anime\"></label>",
+      "css": ".ds-search { display: block; position: relative; max-width: 36rem; }\n.ds-search svg { position: absolute; top: 50%; left: .75rem; transform: translateY(-50%); color: var(--color-subtle, #b7a294); pointer-events: none; }\n.ds-search-input { box-sizing: border-box; width: 100%; height: 3rem; padding: 0 .75rem 0 2.5rem; border-radius: .75rem; border: 1px solid var(--color-line-strong, #80695a); background: var(--color-panel, #201b18); color: var(--foreground, #fff3ea); font-family: var(--font-sans, \"Instrument Sans Variable\", ui-sans-serif, system-ui, sans-serif); font-size: 16px; }\n.ds-search-input::placeholder { color: var(--color-subtle, #b7a294); opacity: 1; }\n.ds-search-input:hover, .ds-search-input:active { border-color: var(--color-line-strong, #80695a); }\n.ds-search-input:focus-visible { outline: 2px solid var(--color-accent-soft, #ffbda2); outline-offset: 3px; }\n@media (min-width: 1024px) { .ds-search-input { font-size: 14px; } }"
+    },
+    {
+      "name": "Filtros del catálogo",
+      "kind": "chip",
+      "refersTo": "filter-chip",
+      "description": "Selección con acento tonal y estado anunciado.",
+      "html": "<div class=\"ds-filter-list\"><button class=\"ds-filter-chip\" type=\"button\" aria-pressed=\"true\">Todos</button><button class=\"ds-filter-chip\" type=\"button\" aria-pressed=\"false\">Aventura</button></div>",
+      "css": ".ds-filter-list { display: flex; flex-wrap: wrap; gap: .5rem; }\n.ds-filter-chip { box-sizing: border-box; min-height: 2.5rem; padding: 0 .75rem; border-radius: .5rem; border: 1px solid var(--color-line, #3f332c); background: var(--color-panel, #201b18); color: var(--color-muted, #cdbdb1); font-family: var(--font-sans, \"Instrument Sans Variable\", ui-sans-serif, system-ui, sans-serif); font-size: .875rem; font-weight: 500; line-height: 1.25rem; white-space: nowrap; cursor: pointer; transition: background-color 180ms; }\n.ds-filter-chip[aria-pressed=\"true\"] { border-color: color-mix(in oklab, var(--color-accent, #ffad85) 50%, transparent); background: var(--color-accent-deep, #44281f); color: var(--color-accent-soft, #ffbda2); }\n@media (hover: hover) { .ds-filter-chip[aria-pressed=\"false\"]:hover { background: var(--color-panel-2, #2b241f); } }\n.ds-filter-chip[aria-pressed=\"false\"]:active:not(:hover) { background: var(--color-panel, #201b18); }\n.ds-filter-chip:focus-visible { outline: 2px solid var(--color-accent-soft, #ffbda2); outline-offset: 3px; }"
+    },
+    {
+      "name": "Ruta activa",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "Icono relleno y etiqueta en un fondo tonal.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Navegación principal\"><a href=\"#catalogo\" aria-current=\"page\" class=\"ds-nav-item\"><svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" height=\"20\" width=\"20\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22ZM16.5 7.5L10 10L7.5 16.5L14 14L16.5 7.5ZM12 13C11.4477 13 11 12.5523 11 12C11 11.4477 11.4477 11 12 11C12.5523 11 13 11.4477 13 12C13 12.5523 12.5523 13 12 13Z\"></path></svg> Explorar anime</a></nav>",
+      "css": ".ds-nav { max-width: 14rem; padding: .75rem; background: var(--color-panel, #201b18); }\n.ds-nav-item { box-sizing: border-box; display: flex; height: 2.75rem; align-items: center; gap: .75rem; padding: 0 .75rem; border: 1px solid transparent; border-radius: .5rem; color: var(--color-muted, #cdbdb1); font-family: var(--font-sans, \"Instrument Sans Variable\", ui-sans-serif, system-ui, sans-serif); font-size: .875rem; font-weight: 500; line-height: 1.25rem; text-decoration: none; transition: background-color 180ms, color 180ms; }\n.ds-nav-item[aria-current=page] { border-color: color-mix(in oklab, var(--color-accent, #ffad85) 25%, transparent); background: var(--color-accent-deep, #44281f); color: var(--color-accent-soft, #ffbda2); font-weight: 600; }\n@media (hover: hover) { .ds-nav-item:not([aria-current]):hover { background: var(--color-panel-2, #2b241f); color: var(--foreground, #fff3ea); } }\n.ds-nav-item:not([aria-current]):active:not(:hover) { color: var(--color-muted, #cdbdb1); }\n.ds-nav-item:focus-visible { outline: 2px solid var(--color-accent-soft, #ffbda2); outline-offset: 3px; }"
+    },
+    {
+      "name": "Tarjeta de anime sin imagen",
+      "kind": "card",
+      "refersTo": "anime-card",
+      "description": "Superficie tonal cuando la carátula no está disponible.",
+      "html": "<article class=\"ds-anime-card\"><a class=\"ds-anime-link\" href=\"#ficha\" aria-label=\"Ver ficha de Frieren\"><div class=\"ds-anime-cover\" aria-hidden=\"true\"></div><b class=\"ds-anime-title\">Frieren</b><div class=\"ds-anime-meta\">2023</div></a></article>",
+      "css": ".ds-anime-card { max-width: 11rem; font-family: var(--font-sans, \"Instrument Sans Variable\", ui-sans-serif, system-ui, sans-serif); }\n.ds-anime-link { display: block; border-radius: .75rem; color: var(--foreground, #fff3ea); text-decoration: none; }\n.ds-anime-cover { aspect-ratio: 2 / 3; overflow: hidden; border-radius: .75rem; background: var(--color-panel-2, #2b241f); }\n.ds-anime-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: .5rem; font-size: .875rem; font-weight: 600; line-height: 1.375; }\n.ds-anime-meta { margin-top: .25rem; color: var(--color-muted, #cdbdb1); font-size: .75rem; line-height: 1rem; font-variant-numeric: tabular-nums; }\n@media (hover: hover) { .ds-anime-link:hover .ds-anime-title { color: var(--color-accent-soft, #ffbda2); } }\n.ds-anime-link:active:not(:hover) .ds-anime-title { color: var(--foreground, #fff3ea); }\n.ds-anime-link:focus-visible { outline: 2px solid var(--color-accent-soft, #ffbda2); outline-offset: 3px; }"
+    },
+    {
+      "name": "Control del visor",
+      "kind": "custom",
+      "refersTo": "cover-tool",
+      "description": "Acción de ampliación dentro del visor de portadas.",
+      "html": "<button class=\"ds-cover-tool\" type=\"button\" aria-pressed=\"false\"><svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" height=\"20\" width=\"20\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M18.031 16.6168L22.3137 20.8995L20.8995 22.3137L16.6168 18.031C15.0769 19.263 13.124 20 11 20C6.032 20 2 15.968 2 11C2 6.032 6.032 2 11 2C15.968 2 20 6.032 20 11C20 13.124 19.263 15.0769 18.031 16.6168ZM16.0247 15.8748C17.2475 14.6146 18 12.8956 18 11C18 7.1325 14.8675 4 11 4C7.1325 4 4 7.1325 4 11C4 14.8675 7.1325 18 11 18C12.8956 18 14.6146 17.2475 15.8748 16.0247L16.0247 15.8748ZM10 10V7H12V10H15V12H12V15H10V12H7V10H10Z\"></path></svg> Ampliar</button>",
+      "css": ".ds-cover-tool { box-sizing: border-box; display: inline-flex; min-width: 2.75rem; min-height: 2.75rem; align-items: center; justify-content: center; gap: .5rem; padding: 0 .75rem; border-radius: .75rem; border: 1px solid var(--color-line-strong, #80695a); background: transparent; color: var(--color-accent-soft, #ffbda2); font-family: var(--font-sans, \"Instrument Sans Variable\", ui-sans-serif, system-ui, sans-serif); font-size: .875rem; line-height: 1.25rem; cursor: pointer; transition: background-color 180ms; }\n.ds-cover-tool:hover:not(:disabled) { background: var(--color-accent-deep, #44281f); }\n.ds-cover-tool:active:not(:hover) { background: transparent; }\n.ds-cover-tool:focus-visible { outline: 2px solid var(--color-accent-soft, #ffbda2); outline-offset: 3px; }\n.ds-cover-tool:disabled { opacity: .45; cursor: default; }"
+    },
+    {
+      "name": "Marca de fotograma",
+      "kind": "custom",
+      "refersTo": "brand-mark",
+      "description": "Encuadre y reproducción con la firma AnimeTok AI.",
+      "html": "<a href=\"#inicio\" aria-label=\"AnimeTok AI, inicio\" class=\"ds-brand\"><svg aria-hidden=\"true\" width=\"40\" height=\"40\" class=\"ds-brand-mark\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#231813\"/><path d=\"M26 16H17v9m21-9h9v9M17 39v9h9m21-9v9h-9\" fill=\"none\" stroke=\"#ffad85\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M28 23.5a1.5 1.5 0 0 0-2.3 1.3v14.4a1.5 1.5 0 0 0 2.3 1.3l13-7.2a1.5 1.5 0 0 0 0-2.6Z\" fill=\"#ffad85\"/></svg><span>AnimeTok <span class=\"ds-brand-accent\">AI</span></span></a>",
+      "css": ".ds-brand { display: inline-flex; align-items: center; gap: .5rem; border-radius: .5rem; color: var(--foreground, #fff3ea); font-family: var(--font-display, \"Barlow Condensed\", \"Arial Narrow\", ui-sans-serif, system-ui, sans-serif); font-size: 1.25rem; font-weight: 700; line-height: 1; text-decoration: none; white-space: nowrap; }\n.ds-brand-mark { width: 2.25rem; height: 2.25rem; flex-shrink: 0; }\n.ds-brand-accent { color: var(--color-accent-soft, #ffbda2); }\n.ds-brand:hover, .ds-brand:active { color: var(--foreground, #fff3ea); }\n.ds-brand:focus-visible { outline: 2px solid var(--color-accent-soft, #ffbda2); outline-offset: 3px; }\n@media (min-width: 360px) { .ds-brand { font-size: 1.5rem; } }\n@media (min-width: 1024px) { .ds-brand { font-size: 1.875rem; } .ds-brand-mark { width: 2.5rem; height: 2.5rem; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Del fotograma al guion",
+    "overview": "La identidad empieza en el arte de cada serie. El Inicio abre con una portada de anime, el catálogo usa las carátulas como referencia visual y la serie elegida acompaña el encargo en el generador.\n\nBarlow Condensed y la marca de fotograma con un símbolo de reproducción mantienen ese carácter en la navegación, el acceso y la biblioteca. En el editor, Instrument Sans y las superficies mates dan espacio a la narración.",
+    "keyCharacteristics": [
+      "Arte de la obra en las pantallas de descubrimiento.",
+      "Titulares condensados y texto de interfaz legible.",
+      "Superficies cálidas en claro y oscuro, con un acento coral para acciones y selección."
+    ],
+    "rules": [
+      {
+        "name": "The Action Accent Rule",
+        "body": "Usa `accent` para la acción principal de cada contexto y `accent-deep` con `accent-soft` para la navegación o el filtro seleccionado. En la portada de Inicio el acento lleva a la ficha y «Crear guion» mantiene el anime elegido.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do usa las portadas y banners de AniList para representar la serie correcta, y los visuales de LiveChart después de verificar la coincidencia. Las noticias usan imágenes de su fuente cuando están disponibles.",
+      "Do conserva el arte completo en el visor y usa recortes en la cuadrícula y la portada de Inicio.",
+      "Do acompaña con el anime elegido la acción «Crear guion» de la ficha o de la portada destacada."
+    ],
+    "donts": [
+      "Don't rellenes una portada sin imagen con material ajeno a la serie. Conserva la superficie tonal o el estado de carga correspondiente.",
+      "Don't apliques el color de selección a datos neutros como el año o la fecha. Usa `muted` o `subtle`."
+    ]
+  }
+}

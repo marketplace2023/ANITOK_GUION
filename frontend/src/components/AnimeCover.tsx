@@ -36,10 +36,8 @@ function CoverDialog({ cover, onClose }: { cover: Cover; onClose: () => void }) 
   const [downloadError, setDownloadError] = useState("");
   useEffect(() => {
     const active = document.activeElement as HTMLElement | null;
-    const overflow = document.body.style.overflow;
     const modal = dialog.current!;
     modal.showModal();
-    document.body.style.overflow = "hidden";
     // Downloads can temporarily move focus off a disabled control. Escape must
     // still close this top-level viewer rather than an underlying anime sheet.
     const escape = (event: KeyboardEvent) => {
@@ -49,7 +47,6 @@ function CoverDialog({ cover, onClose }: { cover: Cover; onClose: () => void }) 
     return () => {
       document.removeEventListener("keydown", escape, true);
       modal.close();
-      document.body.style.overflow = overflow;
       if (active?.isConnected) active.focus({ preventScroll: true });
     };
   }, []);
@@ -123,6 +120,6 @@ export default function AnimeCover({ anime, className, imageClassName }: { anime
     className={cn("group/cover relative block shrink-0 overflow-hidden rounded-xl bg-panel-2 text-muted", className)}>
     {src && !failed ? <img src={anime.coverImage?.large || src} alt={title} loading="lazy" onError={() => setFailed(true)} className={cn("size-full object-cover", imageClassName)} />
       : <span className="grid size-full min-h-12 place-items-center"><RiImageLine className="size-6" /></span>}
-    {src && !failed && <span aria-hidden="true" className="absolute inset-x-0 bottom-0 grid place-items-center bg-overlay/65 py-1 text-white transition group-hover/cover:bg-violet/90"><RiZoomInLine className="size-4" /></span>}
+    {src && !failed && <span aria-hidden="true" className="absolute inset-x-0 bottom-0 grid place-items-center bg-overlay/65 py-1 text-white transition group-hover/cover:bg-accent/90"><RiZoomInLine className="size-4" /></span>}
   </button>;
 }

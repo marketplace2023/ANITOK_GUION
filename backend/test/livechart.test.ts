@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createHmac } from "node:crypto";
 import { downloadLiveChartImage, galleryImages, getLiveChart, imageUrl, matchesIdentity, searchCandidates } from "../src/livechart.js";
 
 const visualUrl = "https://u.livechart.me/anime_visuals/local_version/1/image/one.webp/large.jpg";
@@ -27,19 +26,19 @@ test("LiveChart validates identities and public image sources", () => {
 
 test("LiveChart HTTP endpoints require a session and return downloadable files", async () => {
   const { config } = await import("../src/config.js");
+  const { hashPassword } = await import("../src/auth.js");
+  const password = "test-only-password";
   const previous = { AUTH_SECRET: config.AUTH_SECRET, APP_PASSWORD_HASH: config.APP_PASSWORD_HASH, APP_USER: config.APP_USER };
   config.AUTH_SECRET = "livechart-route-test-secret-with-32-characters";
-  config.APP_PASSWORD_HASH = "test-only"; config.APP_USER = "route-test";
+  config.APP_PASSWORD_HASH = hashPassword(password); config.APP_USER = "route-test";
   const { app } = await import("../src/app.js");
   const nativeFetch = globalThis.fetch;
   const server = app.listen(0, "127.0.0.1");
   await new Promise<void>((resolve) => server.once("listening", resolve));
   const address = server.address();
   assert.ok(address && typeof address !== "string");
-  const base = `http://127.0.0.1:${address.port}/api/anime`;
-  const payload = Buffer.from(JSON.stringify({ u: config.APP_USER, exp: Date.now() + 60_000 })).toString("base64url");
-  const signature = createHmac("sha256", config.AUTH_SECRET).update(payload).digest("base64url");
-  const headers = { Cookie: `animetok_session=${payload}.${signature}` };
+  const api = `http://127.0.0.1:${address.port}/api`;
+  const base = `${api}/anime`;
   globalThis.fetch = (async (input: string | URL | Request) => {
     if (String(input).includes("graphql.anilist.co")) return Response.json({ data: { Media: { id: 900100, title: { romaji: "Sousou no Frieren" } } } });
     if (String(input).includes("/search?")) return new Response(search, { headers: { "Content-Type": "text/html" } });
@@ -49,6 +48,11 @@ test("LiveChart HTTP endpoints require a session and return downloadable files",
     return new Response(new Uint8Array([255, 216, 255]), { headers: { "Content-Type": "image/jpeg" } });
   }) as typeof fetch;
   try {
+    const login = await nativeFetch(`${api}/auth/login`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ user: config.APP_USER, password }),
+    });
+    assert.equal(login.status, 200);
+    const headers = { Cookie: login.headers.get("set-cookie")!.split(";")[0] };
     assert.equal((await nativeFetch(`${base}/900100/livechart`)).status, 401);
     assert.equal((await nativeFetch(`${base}/900100/livechart/images/10`)).status, 401);
     assert.equal((await nativeFetch(`${base}/invalid/livechart`, { headers })).status, 400);

@@ -33,7 +33,10 @@ test("leaves time for backup providers after a timeout and rejects unusable JSON
 
   const result = await generateJson("Un guion breve", ["nemotron", "gemma", "lulabs"], {
     budgetMs: 35_000,
-    validate: (data) => Boolean(data && typeof data === "object" && "narration" in data),
+    parse: (data) => {
+      assert.ok(data && typeof data === "object" && "narration" in data);
+      return data;
+    },
   });
 
   assert.equal(result.provider, "lulabs");

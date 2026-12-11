@@ -1,8 +1,10 @@
-import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, scrypt, scryptSync, timingSafeEqual } from "node:crypto";
+import { promisify } from "node:util";
 import { Router, type NextFunction, type Request, type Response } from "express";
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
-import { config } from "./config.js";
+import { config, isPasswordHash } from "./config.js";
+import { behindNetlify, clientKey, usageStore } from "./usageLimits.js";
 
 // Login de un solo usuario, sin base de datos:
 // - la contraseña se guarda como hash scrypt en APP_PASSWORD_HASH ("salt:hash" en hex);
@@ -17,12 +19,14 @@ export function hashPassword(password: string): string {
   return `${salt.toString("hex")}:${hash.toString("hex")}`;
 }
 
-function verifyPassword(password: string, stored: string): boolean {
+const scryptAsync = promisify(scrypt);
+
+async function verifyPassword(password: string, stored: string) {
   const [saltHex, hashHex] = stored.split(":");
   if (!saltHex || !hashHex) return false;
   const expected = Buffer.from(hashHex, "hex");
-  const actual = scryptSync(password, Buffer.from(saltHex, "hex"), expected.length);
-  return expected.length === actual.length && timingSafeEqual(expected, actual);
+  const actual = await scryptAsync(password, Buffer.from(saltHex, "hex"), expected.length) as Buffer;
+  return timingSafeEqual(expected, actual);
 }
 
 const safeEqual = (a: string, b: string) => {
@@ -30,7 +34,7 @@ const safeEqual = (a: string, b: string) => {
   return x.length === y.length && timingSafeEqual(x, y);
 };
 
-export const authConfigured = () => Boolean(config.APP_PASSWORD_HASH && config.AUTH_SECRET && config.AUTH_SECRET.length >= 32);
+export const authConfigured = () => isPasswordHash(config.APP_PASSWORD_HASH) && (config.AUTH_SECRET?.length ?? 0) >= 32;
 
 function sign(payload: string) {
   return createHmac("sha256", config.AUTH_SECRET!).update(payload).digest("base64url");
@@ -57,7 +61,9 @@ function cookieValue(req: Request): string | undefined {
   if (!header) return undefined;
   for (const part of header.split(";")) {
     const [k, ...v] = part.trim().split("=");
-    if (k === COOKIE) return decodeURIComponent(v.join("="));
+    if (k === COOKIE) {
+      try { return decodeURIComponent(v.join("=")); } catch { return undefined; }
+    }
   }
   return undefined;
 }
@@ -65,7 +71,7 @@ function cookieValue(req: Request): string | undefined {
 export const sessionUser = (req: Request) => readToken(cookieValue(req));
 
 function setCookie(req: Request, res: Response, value: string, maxAgeSec: number) {
-  const secure = req.secure || req.headers["x-forwarded-proto"] === "https";
+  const secure = behindNetlify || req.secure;
   res.setHeader("Set-Cookie", [
     `${COOKIE}=${encodeURIComponent(value)}`, "Path=/", "HttpOnly", "SameSite=Lax", `Max-Age=${maxAgeSec}`, ...(secure ? ["Secure"] : []),
   ].join("; "));
@@ -82,19 +88,21 @@ export const authRouter = Router();
 // Frena ataques de fuerza bruta: 10 intentos fallidos cada 15 minutos por IP.
 const loginLimiter = rateLimit({
   windowMs: 15 * 60_000, limit: 10, skipSuccessfulRequests: true, standardHeaders: "draft-7", legacyHeaders: false,
-  keyGenerator: (req) => String(req.headers["x-nf-client-connection-ip"] || req.ip || "anon"),
+  keyGenerator: clientKey, store: usageStore("login"),
   message: { error: "Demasiados intentos. Espera 15 minutos e inténtalo de nuevo." },
 });
 
-authRouter.post("/login", loginLimiter, (req, res) => {
+authRouter.post("/login", loginLimiter, async (req, res, next) => {
   if (!authConfigured()) return res.status(503).json({ error: "El login no está configurado en el servidor.", code: "AUTH_NOT_CONFIGURED" });
   const parsed = z.object({ user: z.string().max(100), password: z.string().max(200) }).safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Escribe usuario y contraseña." });
   const okUser = safeEqual(parsed.data.user.trim().toLowerCase(), config.APP_USER.toLowerCase());
-  const okPass = verifyPassword(parsed.data.password, config.APP_PASSWORD_HASH!);
-  if (!okUser || !okPass) return res.status(401).json({ error: "Usuario o contraseña incorrectos." });
-  setCookie(req, res, createToken(config.APP_USER), config.SESSION_DAYS * 86_400);
-  res.json({ user: config.APP_USER });
+  try {
+    const okPass = await verifyPassword(parsed.data.password, config.APP_PASSWORD_HASH!);
+    if (!okUser || !okPass) return res.status(401).json({ error: "Usuario o contraseña incorrectos." });
+    setCookie(req, res, createToken(config.APP_USER), config.SESSION_DAYS * 86_400);
+    res.json({ user: config.APP_USER });
+  } catch (error) { next(error); }
 });
 
 authRouter.post("/logout", (req, res) => {

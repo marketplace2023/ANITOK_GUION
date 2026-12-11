@@ -21,19 +21,19 @@ export default function NewsCard({ item, featured = false, onUse }: { item: News
   const use = () => (onUse ? onUse(item) : navigate("/generator", { state: { news: item } }));
 
   const meta = (
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-subtle">
-      <span className="font-semibold text-violet-soft">{item.source}</span>
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-subtle">
+      <span className="font-semibold text-accent-soft">{item.source}</span>
       <span>·</span><span>{timeAgo(item.date)}</span>
-      <span className="rounded bg-panel-2 px-1.5 py-0.5 font-bold uppercase text-muted">{item.lang}</span>
+      <span className="rounded bg-panel-2 px-1.5 py-0.5 font-semibold text-muted">{item.lang === "es" ? "Español" : "Inglés"}</span>
     </div>
   );
   const actions = (
     <div className="mt-3 flex flex-wrap gap-2">
-      <a href={item.link} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-line-strong px-3 text-xs font-medium text-foreground hover:bg-panel-2 active:bg-panel-2">
-        Leer <RiExternalLinkLine />
+      <a href={item.link} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-line-strong px-2.5 text-xs font-semibold text-foreground hover:bg-panel-2">
+        Leer <RiExternalLinkLine aria-hidden="true" />
       </a>
-      <button onClick={use} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-violet-deep px-3 text-xs font-semibold text-violet-soft hover:bg-violet/25 active:scale-95">
-        <RiMagicLine /> Crear guion
+      <button type="button" onClick={use} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-accent-deep px-2.5 text-xs font-semibold text-accent-soft hover:bg-accent/25">
+        <RiMagicLine aria-hidden="true" /> Crear guion
       </button>
     </div>
   );
@@ -46,9 +46,9 @@ export default function NewsCard({ item, featured = false, onUse }: { item: News
         ) : (
           <div className="grid aspect-video place-items-center bg-panel-2 text-subtle"><RiNewspaperLine className="size-10" /></div>
         )}
-        <div className="p-4">
+        <div className="grid content-center p-4 sm:p-6">
+          <h2 className="mb-2 font-display text-3xl font-bold leading-none sm:text-4xl">{item.title}</h2>
           {meta}
-          <h3 className="mt-2 font-display text-lg font-semibold leading-snug">{item.title}</h3>
           {item.summary && <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-muted">{item.summary}</p>}
           {actions}
         </div>
@@ -62,8 +62,8 @@ export default function NewsCard({ item, featured = false, onUse }: { item: News
         {item.image ? <img src={item.image} alt="" loading="lazy" className="size-full object-cover" /> : <RiNewspaperLine className="size-7" />}
       </div>
       <div className="min-w-0 flex-1">
+        <h3 className="mb-1 line-clamp-3 text-[15px] font-semibold leading-snug">{item.title}</h3>
         {meta}
-        <h3 className="mt-1 line-clamp-3 text-[15px] font-semibold leading-snug">{item.title}</h3>
         {actions}
       </div>
     </article>

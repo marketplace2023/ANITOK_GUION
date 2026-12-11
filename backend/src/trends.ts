@@ -1,12 +1,14 @@
 // Señales de tendencia gratuitas desde la API pública de AniList (sin clave).
 // AniList mide actividad real de su comunidad: "trending" = cambios recientes en listas de usuarios.
 
-const ANILIST = "https://graphql.anilist.co";
+import { memo, queryAniList } from "./anilist.js";
+
 const CACHE_MS = 30 * 60_000;
-const cache = new Map<number, { at: number; data: AnimeTrends }>();
+const cache = memo<AnimeTrends>(CACHE_MS);
 let globalCache: { at: number; ids: number[]; titles: string[] } | null = null;
 
 export type AnimeTrends = {
+  fetchedAt: string;
   trendingScore: number;
   popularity: number;
   popularityGrowth7d: number | null; // % de crecimiento de popularidad en ~7 días
@@ -19,23 +21,10 @@ export type AnimeTrends = {
   momentum: "explosivo" | "en alza" | "estable" | "en baja";
 };
 
-async function query<T>(q: string, variables: Record<string, unknown> = {}): Promise<T> {
-  const res = await fetch(ANILIST, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ query: q, variables }),
-    signal: AbortSignal.timeout(12_000),
-  });
-  if (!res.ok) throw new Error(`AniList respondió ${res.status}`);
-  const json = (await res.json()) as { data?: T; errors?: unknown[] };
-  if (json.errors?.length || !json.data) throw new Error("AniList no pudo completar la consulta.");
-  return json.data;
-}
-
-async function getGlobalTrending() {
+async function getGlobalTrending(signal?: AbortSignal) {
   if (globalCache && Date.now() - globalCache.at < CACHE_MS) return globalCache;
-  const data = await query<{ Page: { media: { id: number; title: { romaji: string; english: string | null } }[] } }>(
-    `{ Page(perPage: 50) { media(type: ANIME, sort: TRENDING_DESC, isAdult: false) { id title { romaji english } } } }`
+  const data = await queryAniList<{ Page: { media: { id: number; title: { romaji: string; english: string | null } }[] } }>(
+    `{ Page(perPage: 50) { media(type: ANIME, sort: TRENDING_DESC, isAdult: false) { id title { romaji english } } } }`, {}, signal
   );
   globalCache = {
     at: Date.now(),
@@ -45,22 +34,24 @@ async function getGlobalTrending() {
   return globalCache;
 }
 
-export async function getAnimeTrends(id: number): Promise<AnimeTrends> {
-  const hit = cache.get(id);
-  if (hit && Date.now() - hit.at < CACHE_MS) return hit.data;
+export function getAnimeTrends(id: number, signal?: AbortSignal) {
+  return cache(String(id), () => loadAnimeTrends(id, signal));
+}
 
+async function loadAnimeTrends(id: number, signal?: AbortSignal): Promise<AnimeTrends> {
   const [data, global] = await Promise.all([
-    query<{ Media: any }>(
+    queryAniList<{ Media: any }>(
       `query ($id: Int) { Media(id: $id, type: ANIME) {
         trending popularity status hashtag
         nextAiringEpisode { episode timeUntilAiring }
         tags { name rank isMediaSpoiler }
         trends(sort: DATE_DESC, perPage: 8) { nodes { date trending popularity } }
       } }`,
-      { id }
+      { id }, signal
     ),
-    getGlobalTrending().catch(() => null),
+    getGlobalTrending(signal).catch(() => null),
   ]);
+  signal?.throwIfAborted();
   const m = data.Media;
   const nodes: { popularity: number | null }[] = m.trends?.nodes ?? [];
   const newest = nodes[0]?.popularity ?? null;
@@ -75,7 +66,8 @@ export async function getAnimeTrends(id: number): Promise<AnimeTrends> {
     : trendingScore > 5 ? "estable"
     : "en baja";
 
-  const result: AnimeTrends = {
+  return {
+    fetchedAt: new Date().toISOString(),
     trendingScore,
     popularity: m.popularity ?? 0,
     popularityGrowth7d: growth,
@@ -92,8 +84,6 @@ export async function getAnimeTrends(id: number): Promise<AnimeTrends> {
     trendingNow: (global?.titles ?? []).filter((_, i) => global!.ids[i] !== id).slice(0, 8),
     momentum,
   };
-  cache.set(id, { at: Date.now(), data: result });
-  return result;
 }
 
 export function trendsToPrompt(t: AnimeTrends): string {
