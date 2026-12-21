@@ -57,3 +57,9 @@ export type TraceResult = {
 
 export type ProviderId = "gemini" | "nemotron" | "sensenova" | "gemma" | "openrouter" | "lulabs";
 export type AiProviderInfo = { id: ProviderId; label: string; configured: boolean; models: string[]; pausedUntil: number | null; lastError: string | null; lastMs: number | null };
+
+export type StillCandidate = {
+  id: string; token: string; source: string; sourceTitle: string; origin: "web" | "fandom" | "livechart";
+  width: number; height: number; type: string; score: number | null; reason: string;
+};
+export type StillSearch = { candidates: StillCandidate[]; verified: boolean; pagesChecked: number; provider: string | null };

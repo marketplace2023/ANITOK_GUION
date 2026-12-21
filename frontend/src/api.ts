@@ -1,4 +1,4 @@
-import type { AiProviderInfo, Anime, AnimeTrends, BrowseFilters, EpisodeThumb, GenerateResponse, NarrationStats, NewsItem, SakugaClip, ProviderId, SceneVideo, TraceResult, VideoProvider } from "./types";
+import type { AiProviderInfo, Anime, AnimeTrends, BrowseFilters, EpisodeThumb, GenerateResponse, NarrationStats, NewsItem, SakugaClip, ProviderId, SceneVideo, StillSearch, TraceResult, VideoProvider } from "./types";
 
 // La API siempre está en /api del mismo dominio: en Netlify por la función y en local por el proxy de Vite.
 const API = import.meta.env.VITE_API_URL || "/api";
@@ -62,6 +62,11 @@ export const getSakugaClips = (animeId: number, type?: string, page = 1, signal?
 export const getEpisodes = (animeId: number) => request<{ trailer: string | null; episodes: EpisodeThumb[] }>(`/scenes/episodes?animeId=${animeId}`);
 export const getSceneVideos = (anime: string, character?: string) =>
   request<{ provider: VideoProvider; playerId: string | null; results: SceneVideo[] }>(`/scenes/videos?${qs({ anime, character })}`);
+
+// Material por escena: fotogramas encontrados en la web y verificados con visión
+export const searchStills = (payload: { animeId: number; description: string; exclude?: string[] }, signal?: AbortSignal) =>
+  request<StillSearch>("/scenes/stills", { method: "POST", body: JSON.stringify(payload), signal });
+export const stillImageUrl = (token: string) => `${API}/scenes/stills/image?t=${encodeURIComponent(token)}`;
 
 // trace.moe se llama directamente desde el navegador: así cada búsqueda gasta la cuota
 // de la IP de quien busca (100/mes gratis) y no la IP compartida del servidor.

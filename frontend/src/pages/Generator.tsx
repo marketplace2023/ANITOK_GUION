@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
-  RiBookmark3Line, RiCalendarEventLine, RiCheckLine, RiCloseLine, RiDownload2Line, RiFileCopyLine, RiHashtag,
+  RiBookmark3Line, RiCalendarEventLine, RiCheckLine, RiCloseLine, RiDownload2Line, RiFileCopyLine, RiHashtag, RiImageLine,
   RiNewspaperLine, RiSearchLine, RiShareForwardLine, RiSparkling2Fill,
 } from "react-icons/ri";
 import { adjustScript, generateScript } from "../api";
@@ -364,7 +364,12 @@ function GeneratorDraft({ context, user, saved }: { context: GeneratorContext | 
                 <Section title="Cierre"><p className="text-[15px] text-foreground">{result.cta}</p></Section>
 
                 {result.scenes?.length > 0 && (
-                  <Section title="Plan visual">
+                  <Section title="Plan visual" action={draft?.anime && (
+                    <button type="button" onClick={() => navigate(`/scenes?anime=${draft.anime.id}&tab=material`, { state: { anime: draft.anime, visuals: result.scenes.map((s) => s.visual) } })}
+                      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line-strong px-3 text-[13px] font-medium text-accent-soft active:bg-accent-deep">
+                      <RiImageLine className="size-4" /> Buscar material
+                    </button>
+                  )}>
                     <ol className="relative grid grid-cols-1 gap-4 border-l border-line-strong pl-4">
                       {result.scenes.map((s, i) => (
                         <li key={i} className="relative">

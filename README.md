@@ -78,6 +78,15 @@ La generación y el ajuste comparten un presupuesto máximo de 50 segundos por s
 La app es privada para un solo usuario. Toda la API, salvo `/api/health` y `/api/auth/*`, exige sesión. La contraseña se guarda como hash scrypt, la sesión usa una cookie HttpOnly firmada (30 días) y el login admite 10 intentos fallidos cada 15 minutos por IP. Un hash ausente o inválido deja el acceso deshabilitado.
 
 ## Buscador de escenas
+Pestaña **Escenas → Material**: escribe las escenas que te pide tu guion (una por línea), carga el plan visual de un guion guardado o pulsa **Buscar material** en el plan visual del generador. Para cada escena, el backend:
+
+1. Busca capturas en la wiki de Fandom de la serie (API pública de MediaWiki, sin clave). Una IA traduce la escena a búsquedas cortas en inglés; si no responde, se usa el texto tal cual.
+2. Si la clave de Gemini tiene cuota de **búsqueda de Google**, añade páginas de la web y extrae sus imágenes. Sin cuota, esa fuente se pausa una hora y se sigue con las demás.
+3. Añade visuales de LiveChart como último recurso y descarta imágenes verticales, pequeñas o repetidas.
+4. Comprueba cada imagen con la visión de Gemini (respaldo: un modelo de visión de `OPENROUTER_MODELS`) y la puntúa de 0 a 10.
+
+Eliges una imagen por escena y descargas un ZIP con `01-…jpg`, `02-…jpg` y `Fuentes.md`, listo para tu skill de vídeo. Cada búsqueda tarda entre 20 y 50 segundos y gasta una o dos llamadas de texto y una de visión; el límite es de 40 búsquedas por hora. Las imágenes se sirven por un proxy que solo acepta URLs firmadas por el servidor y bloquea direcciones internas.
+
 Pestaña **Escenas**: clips de Sakugabooru por anime y tipo de escena (peleas, efectos, llanto…), miniaturas reales de cada episodio con el minuto exacto y clip vía [trace.moe](https://trace.moe), escenas de personajes en Dailymotion (API pública, sin clave ni tarjeta) e identificación de capturas. Dailymotion solo deja incrustar vídeos con un reproductor propio: sin `DAILYMOTION_PLAYER_ID` (cuenta gratuita de Dailymotion Studio) cada clip se abre en Dailymotion. Con `YOUTUBE_API_KEY` se usa YouTube y, si falla o agota la cuota, Dailymotion. trace.moe se llama desde el navegador (100 búsquedas gratis al mes por IP).
 
 ## Endpoints
@@ -89,6 +98,8 @@ Pestaña **Escenas**: clips de Sakugabooru por anime y tipo de escena (peleas, e
 - `GET /api/scenes/sakuga?animeId=&type=&page=` (clips de Sakugabooru por anime y tipo de escena)
 - `GET /api/scenes/episodes?animeId=` (miniaturas de episodios y tráiler, de AniList)
 - `GET /api/scenes/videos?anime=&character=` (clips de un personaje: Dailymotion, o YouTube si hay `YOUTUBE_API_KEY`)
+- `POST /api/scenes/stills` (`{ animeId, description, exclude? }`: fotogramas verificados para una escena)
+- `GET /api/scenes/stills/image?t=` (proxy de imágenes firmadas)
 - `GET /api/anime/search?q=&genre=&year=&season=&format=&status=&sort=&page=` (el texto es opcional)
 - `GET /api/anime/trending`
 - `GET /api/anime/:id`

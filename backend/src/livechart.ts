@@ -81,7 +81,7 @@ export function galleryImages(html: string, animeId: number): LiveChartImage[] {
   return [...images.values()].slice(0, 48);
 }
 
-async function readLimited(response: Response, limit: number): Promise<Buffer> {
+export async function readLimited(response: Response, limit: number): Promise<Buffer> {
   if (Number(response.headers.get("content-length")) > limit) { await response.body?.cancel(); throw new Error("Archivo demasiado grande"); }
   const reader = response.body?.getReader();
   if (!reader) throw new Error("Respuesta vacía");

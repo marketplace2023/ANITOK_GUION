@@ -1,7 +1,10 @@
 import { Router } from "express";
 import { z } from "zod";
 import { config } from "../config.js";
+import { rateLimit } from "express-rate-limit";
 import { getAnimeTitles, memo, queryAniList } from "../anilist.js";
+import { fetchImage, searchStills, verifyImage } from "../stills.js";
+import { clientKey, usageStore } from "../usageLimits.js";
 
 // Buscador de escenas:
 // - Sakugabooru: clips de animación por serie y por tipo de escena (no tiene etiquetas de personaje).
@@ -185,6 +188,46 @@ router.get("/videos", async (req, res, next) => {
     }) as { provider: string; results: SceneVideo[] };
     res.json({ ...data, playerId: data.provider === "dailymotion" ? config.DAILYMOTION_PLAYER_ID ?? null : null });
   } catch (error) { next(error); }
+});
+
+// Material para una escena del guion: fotogramas encontrados en la web y verificados con visión.
+// Cada búsqueda gasta una consulta de Gemini con Google y una verificación visual: limitamos el ritmo.
+const stillsLimit = rateLimit({
+  windowMs: 60 * 60_000, limit: 40, standardHeaders: "draft-7", legacyHeaders: false,
+  keyGenerator: clientKey, store: usageStore("stills"), passOnStoreError: true,
+  message: { error: "Has hecho muchas búsquedas de material en la última hora. Espera un poco." },
+});
+
+router.post("/stills", stillsLimit, async (req, res, next) => {
+  const parsed = z.object({
+    animeId: z.number().int().positive(),
+    description: z.string().trim().min(3).max(400),
+    exclude: z.array(z.string().max(2048)).max(80).optional(),
+  }).safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Describe la escena (de 3 a 400 caracteres)." });
+  if (!config.GEMINI_API_KEY) return res.status(503).json({ error: "La búsqueda de material necesita GEMINI_API_KEY.", code: "STILLS_NOT_CONFIGURED" });
+  try {
+    res.json(await searchStills(parsed.data));
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : String(error);
+    if (/429|RESOURCE_EXHAUSTED|quota/i.test(msg)) return res.status(429).json({ error: "Se agotó la cuota gratuita de búsqueda de Gemini por ahora. Inténtalo más tarde.", code: "STILLS_QUOTA" });
+    if (/abort|timeout/i.test(msg)) return res.status(504).json({ error: "La búsqueda tardó demasiado. Vuelve a intentarlo.", code: "STILLS_TIMEOUT" });
+    next(error);
+  }
+});
+
+// Proxy de imágenes: solo URLs firmadas por /stills (nunca URLs arbitrarias del cliente)
+router.get("/stills/image", async (req, res) => {
+  const token = typeof req.query.t === "string" ? req.query.t : "";
+  const url = token.length < 6000 ? verifyImage(token) : null;
+  if (!url) return res.status(400).json({ error: "Imagen no válida." });
+  try {
+    const image = await fetchImage(url, AbortSignal.timeout(12_000));
+    res.set({ "Content-Type": image.type, "Cache-Control": "private, max-age=3600", "X-Content-Type-Options": "nosniff" });
+    res.send(image.body);
+  } catch {
+    res.status(502).json({ error: "La imagen ya no está disponible en su fuente." });
+  }
 });
 
 export default router;

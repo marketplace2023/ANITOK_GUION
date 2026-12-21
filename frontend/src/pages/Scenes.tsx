@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
-  RiExternalLinkLine, RiFilmLine, RiImageAddLine, RiLoader4Line, RiMagicLine, RiPlayFill, RiScan2Line,
+  RiExternalLinkLine, RiFilmLine, RiImageAddLine, RiImageLine, RiLoader4Line, RiMagicLine, RiPlayFill, RiScan2Line,
   RiTimeLine, RiUserSearchLine, RiYoutubeFill,
 } from "react-icons/ri";
 import {
@@ -11,11 +11,13 @@ import type { Anime, EpisodeThumb, SakugaClip, SceneVideo, TraceResult, VideoPro
 import PageHeader from "../components/PageHeader";
 import AnimePicker from "../components/AnimePicker";
 import AnimeCover from "../components/AnimeCover";
+import MaterialTab from "../components/MaterialTab";
 import { cn } from "@/lib/utils";
 import { createLatestRequest } from "@/lib/latestRequest";
 
-type Tab = "sakuga" | "episodes" | "characters" | "identify";
+type Tab = "material" | "sakuga" | "episodes" | "characters" | "identify";
 const TABS: [Tab, string, typeof RiFilmLine][] = [
+  ["material", "Material", RiImageLine],
   ["sakuga", "Sakuga", RiFilmLine],
   ["episodes", "Episodios", RiPlayFill],
   ["characters", "Personajes", RiUserSearchLine],
@@ -40,7 +42,8 @@ const chip = (active: boolean) => cn(
 export default function Scenes() {
   const [params, setParams] = useSearchParams();
   const location = useLocation();
-  const [anime, setAnime] = useState<Anime | null>((location.state as { anime?: Anime } | null)?.anime ?? null);
+  const routeState = location.state as { anime?: Anime; visuals?: string[] } | null;
+  const [anime, setAnime] = useState<Anime | null>(routeState?.anime ?? null);
   const [picking, setPicking] = useState(false);
   const animeId = Number(params.get("anime"));
   const requestedAnime = useRef<AbortController>();
@@ -64,7 +67,7 @@ export default function Scenes() {
 
   return (
     <div className="grid grid-cols-1 gap-5">
-      <PageHeader title="Escenas de anime" subtitle="Busca clips por serie o personaje, revisa episodios e identifica una captura." />
+      <PageHeader title="Escenas de anime" subtitle="Reúne fotogramas para tu guion, busca clips por serie o personaje, revisa episodios e identifica una captura." />
 
       {anime && !picking ? (
           <div className="flex items-center gap-3 rounded-2xl border border-line-strong bg-panel-2 p-2.5">
@@ -79,7 +82,7 @@ export default function Scenes() {
           <AnimePicker onPick={pick} onCancel={anime ? () => setPicking(false) : undefined} />
       )}
 
-      <div className="grid grid-cols-4 gap-1 rounded-xl border border-line-strong bg-panel p-1">
+      <div className="grid grid-cols-5 gap-1 rounded-xl border border-line-strong bg-panel p-1">
         {TABS.map(([v, l, Icon]) => (
           <button key={v} type="button" aria-pressed={tab === v} onClick={() => setTab(v)} className={cn("flex h-12 flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] font-semibold transition-colors sm:flex-row sm:gap-1.5 sm:text-sm", tab === v ? "bg-accent-deep text-accent-soft" : "text-muted hover:bg-panel-2")}>
             <Icon className="size-4" /> {l}
@@ -89,6 +92,7 @@ export default function Scenes() {
 
       {tab === "identify" ? <IdentifyTab anime={anime} />
         : !anime ? <Hint>Elige un anime arriba para ver sus escenas. Para identificar una captura de cualquier anime, usa <b className="text-accent-soft">Identificar</b>.</Hint>
+        : tab === "material" ? <MaterialTab anime={anime} visuals={routeState?.anime?.id === anime.id ? routeState.visuals : undefined} key={`m${anime.id}`} />
         : tab === "sakuga" ? <SakugaTab anime={anime} key={`s${anime.id}`} />
         : tab === "episodes" ? <EpisodesTab anime={anime} key={`e${anime.id}`} />
         : <CharactersTab anime={anime} key={`c${anime.id}`} />}
